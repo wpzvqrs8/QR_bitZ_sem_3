@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: qr-bitz
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: QRBITZ_DB
+        value: /tmp/qrbitz.db
+      - key: QRBITZ_MAX_MB
+        value: "50"
+      - key: QRBITZ_MAX_TOTAL_MB
+        value: "500"

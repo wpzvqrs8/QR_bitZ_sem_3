@@ -1,0 +1,429 @@
+import { clean, LIMITS, modeFor } from './filter.js';
+import { initNav } from './nav.js';
+import { createPlayer, drawLinkQr } from './qrplayer.js';
+import { upload } from './relay.js';
+import { getSettings, openSettings, setFps } from './settings.js';
+
+const API = window.QRBITZ_API || '';
+const $ = id => document.getElementById(id);
+
+const fmtBytes = b => {
+  if (b < 1024) return `${b} B`;
+  if (b < 2 ** 20) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 2 ** 20).toFixed(2)} MB`;
+};
+const fmtTime = sec => sec >= 120 ? `${Math.round(sec / 60)} min` : `${Math.max(1, Math.round(sec))} s`;
+
+const initial = getSettings();
+const state = {
+  files: [],
+  skipped: { count: 0, bytes: 0, reasons: [] },
+  cleanBytes: 0,
+  mode: 'qr',
+  encodeData: null,
+  ecc: initial.ecc,
+  fps: initial.fps,
+  block: initial.block,
+  stripOutputs: initial.stripOutputs,
+  uploading: false,
+  relayLink: '',
+};
+
+const player = createPlayer($('qr-canvas'), {
+  onFrame(idx, loop, total) {
+    $('qr-caption').textContent = `Frame ${idx + 1} / ${total} · Loop ${loop + 1}`;
+    const cells = $('playhead').children;
+    const active = Math.min(cells.length - 1, Math.floor((idx / Math.max(1, total)) * cells.length));
+    for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-active', i === active);
+  },
+  onState({ paused }) {
+    const btn = $('pause-btn');
+    if (btn) btn.textContent = paused ? 'Resume' : 'Pause';
+  },
+});
+
+function buildStrip(el, count) {
+  el.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const cell = document.createElement('span');
+    cell.className = 'strip-cell';
+    el.appendChild(cell);
+  }
+}
+
+function qrTargetPx() {
+  const short = Math.min(window.innerWidth, window.innerHeight);
+  return Math.max(240, Math.min(540, Math.round(short * 0.68)));
+}
+
+function showMsg(text, kind = '') {
+  const el = $('status-line');
+  el.textContent = text;
+  el.className = 'status-line' + (kind ? ` is-${kind}` : '');
+  el.hidden = !text;
+}
+
+function skipReasons(fileList) {
+  const found = new Set();
+  for (const f of fileList) {
+    const p = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+    const parts = p.split('/');
+    for (const seg of parts.slice(0, -1)) {
+      if (['node_modules', '.git', '__pycache__', '.venv', 'venv', 'dist', 'build', '.next', 'target', '.idea', '.vscode', '.ipynb_checkpoints'].includes(seg)) found.add(seg);
+    }
+    if (/\.pyc$/.test(p)) found.add('*.pyc');
+    if (/\.DS_Store$/.test(p)) found.add('.DS_Store');
+    if (/Thumbs\.db$/.test(p)) found.add('Thumbs.db');
+  }
+  return [...found];
+}
+
+function updateSlowWarning() {
+  const warn = $('slow-warn');
+  if (state.mode !== 'qr' || !state.encodeData) { warn.hidden = true; return; }
+  const sec = (state.encodeData.K * 1.5) / state.fps;
+  if (sec > LIMITS.slowSeconds) {
+    $('slow-warn-text').textContent = `This will take about ${Math.ceil(sec / 60)} minutes on screen. Network mode is faster for this size.`;
+    warn.hidden = false;
+  } else {
+    warn.hidden = true;
+  }
+  $('row-about').textContent = `About ${fmtTime(sec)}`;
+}
+
+function renderSummary() {
+  const has = state.files.length > 0;
+  const firstName = has ? (state.files[0].path.includes('/') ? `${state.files[0].path.split('/')[0]}.zip` : state.files.length === 1 ? state.files[0].path : 'qr-bitz-bundle.zip') : 'Ready';
+  $('ticket-name').textContent = firstName;
+  $('ticket-sub').textContent = has ? `${state.files.length} ${state.files.length === 1 ? 'file' : 'files'} · ${fmtBytes(state.cleanBytes)}` : 'No files selected';
+
+  const list = $('file-list');
+  list.innerHTML = '';
+  state.files.slice(0, 6).forEach(x => {
+    const li = document.createElement('li');
+    li.className = 'file-row';
+    li.innerHTML = `<span class="file-row-name"></span><span class="mono">${fmtBytes(x.file.size)}</span>`;
+    li.firstChild.textContent = x.path;
+    list.appendChild(li);
+  });
+  if (state.files.length > 6) {
+    const li = document.createElement('li');
+    li.className = 'file-row file-row-more';
+    li.textContent = `And ${state.files.length - 6} more`;
+    list.appendChild(li);
+  }
+
+  const skipEl = $('skip-summary');
+  if (state.skipped.count > 0) {
+    skipEl.textContent = `Skipped ${state.skipped.count} ${state.skipped.count === 1 ? 'file' : 'files'} (${fmtBytes(state.skipped.bytes)})${state.skipped.reasons.length ? ': ' + state.skipped.reasons.join(', ') : ''}`;
+    skipEl.hidden = false;
+  } else {
+    skipEl.hidden = true;
+  }
+
+  const modeQr = state.mode === 'qr';
+  $('seg-qr').classList.toggle('is-active', modeQr);
+  $('seg-relay').classList.toggle('is-active', !modeQr);
+  $('seg-qr').setAttribute('aria-pressed', String(modeQr));
+  $('seg-relay').setAttribute('aria-pressed', String(!modeQr));
+  $('seg-qr').disabled = has && state.cleanBytes > LIMITS.qrBytes;
+  if (state.mode === 'relay') $('settings-dialog')?.open && $('settings-dialog').close();
+
+  const streamingQr = modeQr && Boolean(state.encodeData);
+  $('drop-zone').hidden = streamingQr;
+  $('live-file-head').hidden = !streamingQr;
+  $('live-fps-bar').hidden = !streamingQr;
+  if (streamingQr) {
+    $('live-file-name').textContent = state.encodeData.name;
+    $('live-fps-range').value = String(state.fps);
+    $('live-fps-val').textContent = `${state.fps} fps`;
+  }
+  $('open-settings-btn').hidden = !modeQr;
+  $('rows-a').hidden = !modeQr;
+  $('rows-b').hidden = modeQr;
+  $('stage-a').hidden = !modeQr;
+  $('stage-b').hidden = modeQr;
+  $('primary-btn').textContent = modeQr ? (state.encodeData ? 'Again' : 'Encode stream') : 'Upload encrypted chunks';
+  $('primary-btn').disabled = !has || state.uploading || state.cleanBytes > LIMITS.relayBytes;
+}
+
+function handlePicked(fileList) {
+  if (!fileList || !fileList.length) return;
+  const reasons = skipReasons(fileList);
+  const res = clean(fileList);
+  state.files = res.files;
+  state.skipped = { ...res.skipped, reasons };
+  state.cleanBytes = res.bytes;
+  state.encodeData = null;
+  state.relayLink = '';
+  player.stop();
+  $('empty-stage').hidden = true;
+  if (!res.files.length) {
+    showMsg('All selected files were skipped by the junk filter.', 'error');
+    renderSummary();
+    return;
+  }
+  const pickedMode = modeFor(res.bytes);
+  if (pickedMode === 'toobig') {
+    state.mode = 'relay';
+    showMsg(`Cleaned size is ${fmtBytes(res.bytes)}. Limit is ${LIMITS.relayBytes / 2 ** 20} MB.`, 'error');
+    renderSummary();
+    return;
+  }
+  state.mode = pickedMode;
+  $('mode-note').textContent = pickedMode === 'relay'
+    ? `Chosen from size: ${fmtBytes(res.bytes)}. Network mode keeps going if the connection drops.`
+    : `Chosen from size: ${fmtBytes(res.bytes)}. QR stream needs no internet on the phone.`;
+  showMsg('');
+  renderSummary();
+  if (pickedMode === 'qr') runEncode();
+  else renderRelayIdle();
+}
+
+function renderRelayIdle() {
+  const estChunks = Math.max(1, Math.ceil(state.cleanBytes / (256 * 1024)));
+  $('b-send').textContent = fmtBytes(state.cleanBytes);
+  $('b-chunks').textContent = `${estChunks} × 256 KB`;
+  $('b-uploaded').textContent = `0 / ${estChunks}`;
+  $('b-expires').textContent = '30 min after activity';
+  buildStrip($('upload-strip'), Math.min(40, estChunks));
+  $('link-qr-wrap').hidden = true;
+  $('empty-stage-b').hidden = false;
+  $('qr-label-b').classList.remove('is-live');
+  $('relay-caption').textContent = 'Encrypted in this browser. The key is in the link, not on the server.';
+}
+
+async function runEncode() {
+  if (!state.files.length || state.mode !== 'qr') return;
+  showMsg('Encoding stream...');
+  $('primary-btn').disabled = true;
+  const fd = new FormData();
+  state.files.forEach(x => {
+    fd.append('files', x.file, x.file.name);
+    fd.append('paths', x.path);
+  });
+  fd.append('strip_outputs', String(state.stripOutputs));
+  fd.append('block', String(state.block));
+  try {
+    const res = await fetch(`${API}/api/encode`, { method: 'POST', body: fd });
+    if (!res.ok) {
+      const txt = await res.text();
+      if (res.status === 413) {
+        state.mode = 'relay';
+        renderSummary();
+        renderRelayIdle();
+      }
+      throw new Error(txt || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    state.encodeData = data;
+    $('ticket-name').textContent = data.name;
+    $('row-send').textContent = fmtBytes(data.stream_bytes);
+    const saved = Math.max(0, data.plain_bytes - data.stream_bytes);
+    $('row-dict').textContent = data.dict_id ? `${fmtBytes(saved)} (${data.dict})` : 'Plain zlib';
+    $('row-blocks').textContent = `${data.K} × ${data.block} B`;
+    updateSlowWarning();
+    buildStrip($('playhead'), 40);
+    $('qr-player-wrap').hidden = false;
+    $('empty-stage').hidden = true;
+    $('qr-label-a').classList.add('is-live');
+    player.setFps(state.fps);
+    player.setEcc(state.ecc);
+    player.setPackets(data.packets, qrTargetPx());
+    showMsg(data.strip_saved > 0 ? `Stripped ${fmtBytes(data.strip_saved)} of notebook outputs.` : '');
+  } catch (err) {
+    showMsg(err.message || 'Could not encode files.', 'error');
+  } finally {
+    renderSummary();
+  }
+}
+
+async function runUpload() {
+  if (!state.files.length || state.uploading) return;
+  state.uploading = true;
+  player.stop();
+  renderSummary();
+  try {
+    let bytes, name;
+    if (state.files.length === 1 && !state.files[0].path.includes('/')) {
+      name = state.files[0].path;
+      bytes = new Uint8Array(await state.files[0].file.arrayBuffer());
+    } else {
+      showMsg('Packing uncompressed archive in browser...');
+      const zip = new window.JSZip();
+      for (const x of state.files) zip.file(x.path, x.file);
+      const root = state.files[0].path.includes('/') ? state.files[0].path.split('/')[0] : 'qr-bitz-bundle';
+      name = `${root}.zip`;
+      bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' });
+    }
+    const n = Math.ceil(bytes.length / (256 * 1024));
+    $('b-send').textContent = fmtBytes(bytes.length);
+    $('b-chunks').textContent = `${n} × 256 KB`;
+    buildStrip($('upload-strip'), Math.min(40, n));
+    showMsg('Encrypting and uploading chunks...');
+    const { fragment } = await upload(API, bytes, name, (done, total) => {
+      $('b-uploaded').textContent = `${done} / ${total}`;
+      const cells = $('upload-strip').children;
+      const fill = Math.round((done / total) * cells.length);
+      for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-active', i < fill);
+    });
+    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}receive.html#${fragment}`;
+    state.relayLink = url;
+    $('link-qr-wrap').hidden = false;
+    $('empty-stage-b').hidden = true;
+    $('empty-stage').hidden = true;
+    $('qr-label-b').classList.add('is-live');
+    drawLinkQr($('link-qr-canvas'), url, Math.min(340, qrTargetPx()));
+    $('relay-caption').textContent = 'Encrypted in this browser. The key is in the link, not on the server.';
+    $('relay-url').href = url;
+    showMsg('Scan this code with the phone camera to start.');
+  } catch (err) {
+    showMsg(err.message || 'Upload failed. Try again.', 'error');
+  } finally {
+    state.uploading = false;
+    renderSummary();
+  }
+}
+
+async function readDroppedEntries(dt) {
+  if (!dt.items) return dt.files;
+  const out = [];
+  const walk = entry => new Promise(resolve => {
+    if (entry.isFile) {
+      entry.file(f => {
+        Object.defineProperty(f, 'webkitRelativePath', { value: entry.fullPath.replace(/^\//, ''), configurable: true });
+        out.push(f);
+        resolve();
+      }, () => resolve());
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const readAll = () => reader.readEntries(async entries => {
+        if (!entries.length) { resolve(); return; }
+        for (const e of entries) await walk(e);
+        readAll();
+      }, () => resolve());
+      readAll();
+    } else resolve();
+  });
+  const roots = [...dt.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!roots.length) return dt.files;
+  for (const r of roots) await walk(r);
+  return out;
+}
+
+async function wakeHealth() {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(`${API}/health`);
+      if (r.ok) { if (i > 0) showMsg(''); return; }
+    } catch {}
+    showMsg('Waking the server...');
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  showMsg('Server unreachable right now. Mode B upload requires it.', 'error');
+}
+
+function updateSettingsSummary() {
+  const el = $('settings-summary-text');
+  if (el) el.textContent = `${state.fps} fps · ${state.block} B · ECC ${state.ecc} · Strip ${state.stripOutputs ? 'on' : 'off'}`;
+}
+
+function init() {
+  initNav();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const recUrl = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}receive.html`;
+  drawLinkQr($('receiver-qr-canvas'), recUrl, 176);
+
+  if (!('webkitdirectory' in document.createElement('input'))) {
+    $('pick-folder-btn').disabled = true;
+    $('pick-folder-btn').title = 'Folder selection is not supported in this browser.';
+  }
+
+  $('pick-files-btn').addEventListener('click', () => $('file-input').click());
+  $('pick-folder-btn').addEventListener('click', () => $('folder-input').click());
+  $('file-input').addEventListener('change', e => handlePicked(e.target.files));
+  $('folder-input').addEventListener('change', e => handlePicked(e.target.files));
+
+  const dz = $('drop-zone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('is-over'); }));
+  dz.addEventListener('drop', async e => handlePicked(await readDroppedEntries(e.dataTransfer)));
+
+  $('seg-qr').addEventListener('click', () => {
+    if (state.cleanBytes > LIMITS.qrBytes) return;
+    state.mode = 'qr';
+    renderSummary();
+    if (state.files.length && !state.encodeData) runEncode();
+  });
+  $('seg-relay').addEventListener('click', () => {
+    state.mode = 'relay';
+    player.stop();
+    renderSummary();
+    if (state.files.length) renderRelayIdle();
+  });
+  $('slow-switch-btn').addEventListener('click', () => {
+    state.mode = 'relay';
+    player.stop();
+    renderSummary();
+    renderRelayIdle();
+  });
+
+  ['open-settings-btn', 'summary-edit-btn', 'stage-settings-btn'].forEach(id => $(id)?.addEventListener('click', openSettings));
+
+  $('live-fps-range').addEventListener('input', e => {
+    setFps(e.target.value);
+  });
+  $('change-file-btn').addEventListener('click', () => {
+    state.encodeData = null;
+    player.stop();
+    $('qr-player-wrap').hidden = true;
+    $('empty-stage').hidden = false;
+    $('qr-label-a').classList.remove('is-live');
+    $('playhead').innerHTML = '';
+    $('qr-caption').textContent = 'Waiting for frames · Cover the screen for 2 seconds to test recovery';
+    renderSummary();
+    $('drop-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  window.addEventListener('qrbitz:settings', e => {
+    const next = e.detail;
+    state.fps = next.fps;
+    state.block = next.block;
+    state.ecc = next.ecc;
+    state.stripOutputs = next.stripOutputs;
+    player.setFps(state.fps);
+    player.setEcc(state.ecc);
+    if ($('live-fps-range')) $('live-fps-range').value = String(state.fps);
+    if ($('live-fps-val')) $('live-fps-val').textContent = `${state.fps} fps`;
+    updateSettingsSummary();
+    updateSlowWarning();
+    if ((next.reason === 'reencode' || next.reason === 'reset-reencode') && state.mode === 'qr' && state.files.length) {
+      runEncode();
+    }
+  });
+
+  $('primary-btn').addEventListener('click', () => {
+    if (state.mode === 'qr') {
+      if (state.encodeData) player.restart();
+      else runEncode();
+    } else runUpload();
+  });
+  $('toggle-rec-qr').addEventListener('click', () => { $('rec-qr-panel').hidden = !$('rec-qr-panel').hidden; });
+
+  window.addEventListener('keydown', e => {
+    const dlg = document.getElementById('settings-dialog');
+    if (e.code === 'Space' && !(dlg && dlg.open) && !['INPUT', 'BUTTON'].includes(document.activeElement?.tagName) && state.mode === 'qr' && state.encodeData) {
+      e.preventDefault();
+      player.togglePause();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (state.encodeData) player.setSize(qrTargetPx());
+  });
+
+  updateSettingsSummary();
+  renderSummary();
+  wakeHealth();
+}
+
+init();

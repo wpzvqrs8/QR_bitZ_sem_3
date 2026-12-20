@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR-BitZ — About</title>
+  <script>(function(){try{var t=localStorage.getItem('qrbitz-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="glass-nav" aria-label="Primary">
+      <a class="wordmark" href="./index.html">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>QR-BitZ</span>
+      </a>
+      <div class="nav-track">
+        <span class="nav-bubble" aria-hidden="true"></span>
+        <a class="nav-link" href="./index.html">Sender</a>
+        <a class="nav-link" href="./receive.html">Receiver</a>
+        <a class="nav-link" href="./about.html" aria-current="page">About</a>
+        <a class="nav-link" href="./protocol.html">Protocol</a>
+        <a class="nav-link" href="./privacy.html">Privacy</a>
+      </div>
+      <div class="nav-actions">
+        <button id="menu-toggle" class="nav-pill menu-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer"><span class="menu-label">Menu</span></button>
+      </div>
+    </nav>
+    <div id="nav-drawer" class="nav-drawer" hidden>
+      <a class="nav-link" href="./index.html">Sender</a>
+      <a class="nav-link" href="./receive.html">Receiver</a>
+      <a class="nav-link" href="./about.html" aria-current="page">About</a>
+      <a class="nav-link" href="./protocol.html">Protocol</a>
+      <a class="nav-link" href="./privacy.html">Privacy</a>
+    </div>
+  </div>
+
+  <main class="info-shell">
+    <aside class="timeline-pane" aria-label="Section navigation">
+      <nav class="timeline-nav">
+        <a class="tl-item is-active" href="#overview">Overview</a>
+        <a class="tl-item" href="#modes">Modes</a>
+        <a class="tl-item" href="#split">Architecture</a>
+        <a class="tl-item" href="#filter">Filtering</a>
+        <a class="tl-item" href="#demo">Demo flow</a>
+      </nav>
+    </aside>
+
+    <div class="page-content">
+      <div id="overview" class="ticket-shell neu section-block" style="padding:10px;">
+        <section class="card page-hero">
+          <p class="print-line">QR-BITZ · ABOUT</p>
+          <h1 class="page-title">Move student code from lab PC to phone.</h1>
+          <p class="page-lead">No login, no email, no accounts, and no junk folders. Drop your project and QR-BitZ picks the fastest safe transport automatically from the cleaned size.</p>
+        </section>
+      </div>
+
+      <section id="modes" class="section-block neu">
+        <div class="sec-head">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg>
+          <h2>Two transfer modes, chosen automatically</h2>
+        </div>
+        <div class="two-col">
+          <div class="sub-card neu-inset">
+            <h3>
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h3v3h-3zM20 15h1v6h-6v-1"/></svg>
+              <span>Mode A: QR stream (up to 5 MiB)</span>
+            </h3>
+            <p>Compresses repetitive syntax with a stack dictionary, adds SHA-256 integrity, and streams looping LT fountain-code QR frames. After loading the receiver once, the phone decodes completely offline.</p>
+            <p class="caption">Missed frames never force a restart. Covering the screen for two seconds simply lets the next frames fill the remaining holes.</p>
+          </div>
+          <div class="sub-card neu-inset">
+            <h3>
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Mode B: Network relay (5–50 MiB)</span>
+            </h3>
+            <p>Packs an uncompressed archive in the browser, encrypts every 256 KB chunk with AES-256-GCM before uploading, and caches verified chunks in IndexedDB on the phone.</p>
+            <p class="caption">If Wi-Fi drops mid-transfer, only missing chunks are fetched once connectivity returns.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="split" class="section-block neu">
+        <div class="sec-head">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+          <h2>Python and browser split</h2>
+        </div>
+        <p>Both halves share exact byte-for-byte constants and pass cross-language automated tests.</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Python (FastAPI + SQLite)</th><th>Browser (HTML + CSS + ES modules)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Junk filtering, safe path checks, ZIP_STORED packing, notebook stripping</td><td>Drop zone, folder picker, client-side size guard, mode selection</td></tr>
+              <tr><td>Stack detection, dictionary trainer, zlib preset compression (5% rule)</td><td>Looping QR canvas player, integer module scaling, settings popup</td></tr>
+              <tr><td>LT fountain encoder, CRC32, Base45, interleaved info packets</td><td>BarcodeDetector with jsQR Web Worker fallback, peeling decoder</td></tr>
+              <tr><td>Mode B relay API, SQLite WAL storage, upload tokens, expiry task</td><td>JSZip STORE, AES-256-GCM (Web Crypto), 3-worker retry, IndexedDB resume</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="filter" class="section-block neu">
+        <div class="sec-head">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/></svg>
+          <h2>Smart junk filtering</h2>
+        </div>
+        <p>The exact same exclusion rule runs in the browser before upload and again on the server so projects with heavy dependency folders are not rejected for files you never meant to send.</p>
+        <p class="mono caption">Skipped dirs: node_modules, .git, __pycache__, .venv, venv, dist, build, .next, target, .idea, .vscode, .ipynb_checkpoints</p>
+        <p class="mono caption">Skipped files: *.pyc, .DS_Store, Thumbs.db</p>
+      </section>
+
+      <section id="demo" class="section-block neu">
+        <div class="sec-head">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <h2>Four-minute lab demo</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Step</th><th>What to show</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">01</td><td>Benchmark chart comparing plain zlib versus stack dictionary zlib.</td></tr>
+              <tr><td class="mono">02</td><td>Drop a folder containing node_modules or __pycache__ to prove the clean size guard.</td></tr>
+              <tr><td class="mono">03</td><td>Stream a Mode A file, scan with a phone, cover the screen for 2 seconds, and finish anyway.</td></tr>
+              <tr><td class="mono">04</td><td>Show the checksum swipe, preview, download, and zero network requests while scanning.</td></tr>
+              <tr><td class="mono">05</td><td>Drop a folder over 5 MiB, scan the link QR, toggle Wi-Fi off mid-download and back on to resume.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-name">QR-BitZ</span>
+        <span class="footer-tag">Zero login · Zero tracking · Dual-mode lab transfer</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="./index.html">Sender</a>
+        <a href="./receive.html">Receiver</a>
+        <a href="./about.html">About</a>
+        <a href="./protocol.html">Protocol</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+      <p class="footer-note">Mode A decodes offline on your phone. Mode B encrypts end-to-end with AES-256-GCM.</p>
+    </div>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script type="module">
+    import { initNav } from './js/nav.js';
+    initNav();
+  </script>
+</body>
+</html>

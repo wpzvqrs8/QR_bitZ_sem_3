@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR-BitZ — Receiver</title>
+  <script>(function(){try{var t=localStorage.getItem('qrbitz-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="glass-nav" aria-label="Primary">
+      <a class="wordmark" href="./index.html">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>QR-BitZ</span>
+      </a>
+      <div class="nav-track">
+        <span class="nav-bubble" aria-hidden="true"></span>
+        <a class="nav-link" href="./index.html">Sender</a>
+        <a class="nav-link" href="./receive.html" aria-current="page">Receiver</a>
+        <a class="nav-link" href="./about.html">About</a>
+        <a class="nav-link" href="./protocol.html">Protocol</a>
+        <a class="nav-link" href="./privacy.html">Privacy</a>
+      </div>
+      <div class="nav-actions">
+        <button id="menu-toggle" class="nav-pill menu-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer"><span class="menu-label">Menu</span></button>
+      </div>
+    </nav>
+    <div id="nav-drawer" class="nav-drawer" hidden>
+      <a class="nav-link" href="./index.html">Sender</a>
+      <a class="nav-link" href="./receive.html" aria-current="page">Receiver</a>
+      <a class="nav-link" href="./about.html">About</a>
+      <a class="nav-link" href="./protocol.html">Protocol</a>
+      <a class="nav-link" href="./privacy.html">Privacy</a>
+    </div>
+  </div>
+
+  <main class="receiver-main">
+    <section id="stage-active" aria-label="Receiving">
+      <div class="rec-head">
+        <h1 id="rec-title" class="rec-title">Receiving</h1>
+        <span id="rec-count" class="rec-count mono">0 / 0 blocks</span>
+      </div>
+      <p id="rec-hint" class="rec-hint">Point the camera at the code on the screen.</p>
+
+      <div class="viewfinder-shell neu">
+        <div id="viewfinder" class="viewfinder">
+          <video id="camera" playsinline muted></video>
+          <span class="vf-corner vf-tl" aria-hidden="true"></span>
+          <span class="vf-corner vf-tr" aria-hidden="true"></span>
+          <span class="vf-corner vf-bl" aria-hidden="true"></span>
+          <span class="vf-corner vf-br" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div id="net-strip" class="net-strip" hidden>
+        <div class="net-lane neu-inset">Lane 1 · waiting</div>
+        <div class="net-lane neu-inset">Lane 2 · waiting</div>
+        <div class="net-lane neu-inset">Lane 3 · waiting</div>
+      </div>
+
+      <p id="rec-last" class="rec-last mono"></p>
+
+      <div id="rec-error" class="rec-error neu" role="alert" hidden>
+        <p id="rec-error-text"></p>
+        <button id="rec-retry-btn" class="link" type="button">Try again</button>
+      </div>
+
+      <div class="pc-shell neu">
+        <section id="punch-card" class="card pc" aria-label="Punched card progress">
+          <div id="pc-prints" class="pc-prints" aria-hidden="true"></div>
+          <div id="pc-grid" class="pc-grid" aria-hidden="true"></div>
+        </section>
+      </div>
+
+      <div class="tray neu" aria-label="File tray">
+        <div class="tray-icon">
+          <div class="tray-fill-clip">
+            <div id="tray-fill" class="tray-fill"></div>
+          </div>
+          <svg class="tray-svg" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M5 2h13l7 7v25H5z"></path>
+            <path d="M18 2v7h7"></path>
+          </svg>
+        </div>
+        <div class="tray-meta">
+          <p id="tray-name" class="tray-name">Waiting</p>
+        </div>
+        <span id="tray-pct" class="tray-pct mono">0%</span>
+      </div>
+
+      <p id="rec-footer" class="rec-footer">Decoded on this phone. Nothing is uploaded.</p>
+    </section>
+
+    <div class="ticket-shell neu" id="result-shell" hidden>
+      <section id="result-card" class="card" aria-label="Verified file" hidden>
+        <p class="print-line">QR-BITZ · RECEIVER</p>
+        <h1 id="res-name" class="ticket-name">File</h1>
+        <div class="hl-wrap">
+          <span id="res-swipe" class="hl" aria-hidden="true"></span>
+          <span class="hl-text">File matches its checksum</span>
+        </div>
+        <p id="res-hash" class="hash-box mono"></p>
+        <pre id="preview-box" class="preview-box mono"></pre>
+        <button id="download-btn" class="btn" type="button">Download</button>
+        <div class="res-actions">
+          <button id="share-btn" class="link" type="button" hidden>Share</button>
+          <button id="again-btn" class="link" type="button">Receive another</button>
+        </div>
+        <p id="res-summary" class="res-summary mono"></p>
+      </section>
+    </div>
+  </main>
+
+  <div id="flight-layer" class="flight-layer" aria-hidden="true"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-name">QR-BitZ</span>
+        <span class="footer-tag">Zero login · Zero tracking · Dual-mode lab transfer</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="./index.html">Sender</a>
+        <a href="./receive.html">Receiver</a>
+        <a href="./about.html">About</a>
+        <a href="./protocol.html">Protocol</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+      <p class="footer-note">Mode A decodes offline on your phone. Mode B encrypts end-to-end with AES-256-GCM.</p>
+    </div>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./vendor/pako.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script type="module" src="./js/receiver.js"></script>
+</body>
+</html>

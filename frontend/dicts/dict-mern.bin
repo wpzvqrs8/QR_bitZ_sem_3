@@ -1,0 +1,66 @@
+oolean }));setText("");
+setBody("");
+"scripts": {
+<h1>Todos</h1>
+<h1>Notes</h1>
+res.json(items);
+"type": "module",
+"dependencies": {
+fetch("/api/todos")
+fetch("/api/notes")
+export default app;
+"version": "1.0.0",
+"react": "^18.3.1",
+"mongoose": "^8.4.0",
+"express": "^4.19.2",
+const app = express();
+"react-dom": "^18.3.1"
+export default TodoApp;
+app.use(express.json());
+"dev": "node server.js",
+if (!text.trim()) return;
+export default NotesPage;
+"start": "node server.js"
+export function TodoApp() {
+"name": "student-mern-lab",
+export function NotesPage() {
+res.status(201).json(created);
+import express from "express";
+body: JSON.stringify({ body }),
+.then((data) => setNotes(data))
+.then((data) => setItems(data))
+import mongoose from "mongoose";
+<button type="submit">Add</button>
+<button type="submit">Save</button>
+const [text, setText] = useState("");
+const [body, setBody] = useState("");
+body: JSON.stringify({ title: text }),
+setNotes((prev) => [...prev, created]);
+setItems((prev) => [...prev, created]);
+const res = await fetch("/api/todos", {
+const res = await fetch("/api/notes", {
+const [notes, setNotes] = useState([]);
+const [items, setItems] = useState([]);
+app.get("/api/todos", async (req, res) => {
+app.post("/api/todos", async (req, res) => {
+const items = await Todo.find().sort({ _id: -1 });
+<ul>{notes.map((n) => <li key={n._id}>{n.body}</li>)}</ul>
+<input value={text} onChange={(e) => setText(e.target.value)} />
+<input value={body} onChange={(e) => setBody(e.target.value)} />
+<ul>{items.map((item) => <li key={item._id}>{item.title}</li>)}</ul>
+const created = await Todo.create({ title: req.body.title, done: false });
+const Todo = mongoose.model("Todo", new mongoose.Schema({ title: String, done: B</div>
+}, []);
+</form>
+return (
+method: "POST",
+useEffect(() => {
+event.preventDefault();
+.then((res) => res.json())
+<div className="container">
+<form onSubmit={handleSubmit}>
+const created = await res.json();
+async function handleSubmit(event) {
+.catch((err) => console.error(err));
+headers: { "Content-Type": "application/json" },
+import React, { useState, useEffect } from "react";

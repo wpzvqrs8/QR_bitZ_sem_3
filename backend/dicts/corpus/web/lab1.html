@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Lab Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="container">
+    <h1>Web Lab Exercise</h1>
+    <nav><a href="#home">Home</a><a href="#list">Items</a></nav>
+  </header>
+  <main class="container">
+    <form id="item-form">
+      <label for="title">Title</label>
+      <input id="title" name="title" type="text" required>
+      <button type="submit" class="btn">Submit</button>
+    </form>
+    <ul id="item-list"></ul>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
