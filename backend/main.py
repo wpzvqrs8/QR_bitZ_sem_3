@@ -24,7 +24,12 @@ if origins:
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
-    """Ensure the URL #fragment key is never leaked via Referer headers."""
+    """Purge expired Cloud Transfers when waking up, and keep #fragment keys out of Referer headers."""
+    if request.url.path.startswith("/api/"):
+        try:
+            relay.cleanup()
+        except Exception:
+            pass
     response = await call_next(request)
     response.headers["Referrer-Policy"] = "no-referrer"
     return response

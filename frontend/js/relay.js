@@ -34,18 +34,34 @@ export async function retry(fn) {
   }
 }
 
-/** Upload a zip (Uint8Array). Returns the link fragment for the phone: "t=<id>&k=<key>". */
-export async function upload(base, bytes, name, onProgress = () => {}) {
+/** Upload a zip (Uint8Array). Returns {id, code, fragment, expiresAt, multiUse}. */
+export async function upload(base, bytes, name, onProgress = () => {}, opts = {}) {
   const n = Math.ceil(bytes.length / CHUNK), {key, keyText} = await newKey();
+  const multiUse = Boolean(opts.multiUse);
   const t = await retry(() => fetch(base + '/api/t', {method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({n_chunks: n, chunk_size: CHUNK, total_bytes: bytes.length})}).then(ok).then(r => r.json()));
+    body: JSON.stringify({
+      n_chunks: n, chunk_size: CHUNK, total_bytes: bytes.length,
+      multi_use: multiUse, share_key: opts.shareCode === false ? null : keyText,
+    })}).then(ok).then(r => r.json()));
   const put = (i, data) => retry(() => fetch(`${base}/api/t/${t.id}/chunks/${i}`,
     {method: 'PUT', headers: {'X-Upload-Token': t.upload_token}, body: data}).then(ok));
   for (let i = 0; i < n; i++) { await put(i, await seal(key, t.id, i, bytes.subarray(i * CHUNK, (i + 1) * CHUNK))); onProgress(i + 1, n); }
   const info = enc.encode(JSON.stringify({name, size: bytes.length, sha256: await hex(bytes), n}));   // the name travels encrypted
   await put(n, await seal(key, t.id, n, info));
   await retry(() => fetch(`${base}/api/t/${t.id}/complete`, {method: 'POST', headers: {'X-Upload-Token': t.upload_token}}).then(ok));
-  return {id: t.id, fragment: `t=${t.id}&k=${keyText}`};
+  return {id: t.id, code: t.code, expiresAt: t.expires_at, multiUse: Boolean(t.multi_use), fragment: `t=${t.id}&k=${keyText}`};
+}
+
+/** Resolve a 6-character alphanumeric share code to {id, key, multi_use, expires_at, remaining_sec}. */
+export async function lookupCode(base, code) {
+  const clean = String(code || '').trim().toUpperCase();
+  const r = await fetch(`${base}/api/code/${encodeURIComponent(clean)}`);
+  if (!r.ok) {
+    let msg = await r.text();
+    try { msg = JSON.parse(msg).detail || msg; } catch {}
+    throw new HttpError(r.status, msg);
+  }
+  return r.json();
 }
 
 /** Download, verify and decrypt. cache = {keys(), put(i, u8), get(i)} (IndexedDB in the browser): chunks already there are never fetched again. */

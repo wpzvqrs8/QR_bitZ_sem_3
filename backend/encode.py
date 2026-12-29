@@ -2,7 +2,7 @@ import os, secrets
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 import codec, packer, relay
 
-MAX_QR = 5 * 2**20
+MAX_QR = 2 * 2**20
 DICT_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend", "dicts")
 DICT_NAMES = {v: k for k, v in packer.DICT_IDS.items()}
 
@@ -41,7 +41,7 @@ async def encode_bundle(
             continue
         clean_bytes += len(data)
         if clean_bytes > MAX_QR:
-            raise HTTPException(413, "File exceeds 5 MiB limit for QR stream. Use network mode instead.")
+            raise HTTPException(413, "File exceeds 2 MiB limit for QR Stream. Switch to Cloud Transfer instead.")
         kept.append((rel, data))
 
     if not kept:

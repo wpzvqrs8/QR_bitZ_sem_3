@@ -101,11 +101,11 @@ def test_ipynb_stripping_keeps_valid_json():
 def test_encode_limits_traversal_and_speed():
     """Reject >5 MiB naming network mode, reject path traversal, and encode ~1 MB in <2 s."""
     client = make_test_app()
-    # Over 5 MiB + 1 byte
-    big = b"a" * (5 * 2**20 + 1)
+    # Over 2 MiB + 1 byte
+    big = b"a" * (2 * 2**20 + 1)
     r = client.post("/api/encode", files=[("files", ("big.txt", io.BytesIO(big), "text/plain"))])
     assert r.status_code == 413
-    assert "network mode" in r.text.lower()
+    assert "cloud transfer" in r.text.lower()
 
     # Path traversal
     r = client.post(

@@ -18,6 +18,6 @@ export function clean(fileList) {
   return {files, skipped, bytes: files.reduce((n, x) => n + x.file.size, 0)};
 }
 
-export const LIMITS = {qrBytes: 5 * 2 ** 20, relayBytes: 50 * 2 ** 20, slowSeconds: 120};
+export const LIMITS = {qrBytes: 2 * 2 ** 20, relayBytes: 50 * 2 ** 20, slowSeconds: 120};
 /** Decide the mode from the cleaned size. 'qr', 'relay' or 'toobig'. */
 export const modeFor = bytes => bytes <= LIMITS.qrBytes ? 'qr' : bytes <= LIMITS.relayBytes ? 'relay' : 'toobig';

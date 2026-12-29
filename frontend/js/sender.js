@@ -27,6 +27,11 @@ const state = {
   stripOutputs: initial.stripOutputs,
   uploading: false,
   relayLink: '',
+  multiUse: false,
+  shareCode: '',
+  expiresAt: 0,
+  countdownTimer: 0,
+  pendingRelay: false,
 };
 
 const player = createPlayer($('qr-canvas'), {
@@ -78,12 +83,38 @@ function skipReasons(fileList) {
   return [...found];
 }
 
+function stopCountdown() {
+  if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = 0; }
+}
+
+function startCountdown(expiresAtSec) {
+  stopCountdown();
+  state.expiresAt = expiresAtSec || 0;
+  const tick = () => {
+    const left = Math.max(0, Math.floor(state.expiresAt - Date.now() / 1000));
+    const mm = String(Math.floor(left / 60)).padStart(2, '0');
+    const ss = String(left % 60).padStart(2, '0');
+    const cd = $('cloud-countdown');
+    const ex = $('b-expires');
+    if (left <= 0) {
+      if (cd) cd.textContent = 'Expired';
+      if (ex) ex.textContent = 'Expired';
+      stopCountdown();
+      return;
+    }
+    if (cd) cd.textContent = `${mm}:${ss} left`;
+    if (ex) ex.textContent = `${mm}:${ss} left`;
+  };
+  tick();
+  state.countdownTimer = setInterval(tick, 1000);
+}
+
 function updateSlowWarning() {
   const warn = $('slow-warn');
   if (state.mode !== 'qr' || !state.encodeData) { warn.hidden = true; return; }
   const sec = (state.encodeData.K * 1.5) / state.fps;
   if (sec > LIMITS.slowSeconds) {
-    $('slow-warn-text').textContent = `This will take about ${Math.ceil(sec / 60)} minutes on screen. Network mode is faster for this size.`;
+    $('slow-warn-text').textContent = `This will take about ${Math.ceil(sec / 60)} minutes on screen. Cloud Transfer is faster for this size.`;
     warn.hidden = false;
   } else {
     warn.hidden = true;
@@ -143,8 +174,8 @@ function renderSummary() {
   $('rows-b').hidden = modeQr;
   $('stage-a').hidden = !modeQr;
   $('stage-b').hidden = modeQr;
-  $('primary-btn').textContent = modeQr ? (state.encodeData ? 'Again' : 'Encode stream') : 'Upload encrypted chunks';
-  $('primary-btn').disabled = !has || state.uploading || state.cleanBytes > LIMITS.relayBytes;
+  $('primary-btn').textContent = modeQr ? (state.encodeData ? 'Again' : 'Encode stream') : 'Upload to Cloud Transfer';
+  $('primary-btn').disabled = !has || state.uploading || state.pendingRelay || state.cleanBytes > LIMITS.relayBytes;
 }
 
 function handlePicked(fileList) {
@@ -156,6 +187,11 @@ function handlePicked(fileList) {
   state.cleanBytes = res.bytes;
   state.encodeData = null;
   state.relayLink = '';
+  state.shareCode = '';
+  state.pendingRelay = false;
+  stopCountdown();
+  if ($('cloud-perm')) $('cloud-perm').hidden = true;
+  if ($('share-code-box')) $('share-code-box').hidden = true;
   player.stop();
   $('empty-stage').hidden = true;
   if (!res.files.length) {
@@ -170,14 +206,21 @@ function handlePicked(fileList) {
     renderSummary();
     return;
   }
-  state.mode = pickedMode;
-  $('mode-note').textContent = pickedMode === 'relay'
-    ? `Chosen from size: ${fmtBytes(res.bytes)}. Network mode keeps going if the connection drops.`
-    : `Chosen from size: ${fmtBytes(res.bytes)}. QR stream needs no internet on the phone.`;
+  if (pickedMode === 'relay') {
+    // Ask explicit permission before shifting over the 2 MiB QR limit to DB-backed Cloud Transfer.
+    state.pendingRelay = true;
+    $('cloud-perm-text').textContent = `Selected files total ${fmtBytes(res.bytes)} (over the 2 MB QR Stream limit).`;
+    $('cloud-perm').hidden = false;
+    $('mode-note').textContent = 'Waiting for permission to switch to Cloud Transfer (10-min limit).';
+    showMsg('');
+    renderSummary();
+    return;
+  }
+  state.mode = 'qr';
+  $('mode-note').textContent = `Chosen from size: ${fmtBytes(res.bytes)}. QR Stream needs no internet on the phone.`;
   showMsg('');
   renderSummary();
-  if (pickedMode === 'qr') runEncode();
-  else renderRelayIdle();
+  runEncode();
 }
 
 function renderRelayIdle() {
@@ -185,12 +228,13 @@ function renderRelayIdle() {
   $('b-send').textContent = fmtBytes(state.cleanBytes);
   $('b-chunks').textContent = `${estChunks} × 256 KB`;
   $('b-uploaded').textContent = `0 / ${estChunks}`;
-  $('b-expires').textContent = '30 min after activity';
+  $('b-expires').textContent = '10:00 max';
   buildStrip($('upload-strip'), Math.min(40, estChunks));
   $('link-qr-wrap').hidden = true;
+  $('share-code-box').hidden = true;
   $('empty-stage-b').hidden = false;
   $('qr-label-b').classList.remove('is-live');
-  $('relay-caption').textContent = 'Encrypted in this browser. The key is in the link, not on the server.';
+  $('relay-caption').textContent = 'Upload to get a 6-char share code and QR link (expires in 10 minutes).';
 }
 
 async function runEncode() {
@@ -261,22 +305,29 @@ async function runUpload() {
     $('b-chunks').textContent = `${n} × 256 KB`;
     buildStrip($('upload-strip'), Math.min(40, n));
     showMsg('Encrypting and uploading chunks...');
-    const { fragment } = await upload(API, bytes, name, (done, total) => {
+    const res = await upload(API, bytes, name, (done, total) => {
       $('b-uploaded').textContent = `${done} / ${total}`;
       const cells = $('upload-strip').children;
       const fill = Math.round((done / total) * cells.length);
       for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('is-active', i < fill);
-    });
-    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}receive.html#${fragment}`;
+    }, { multiUse: state.multiUse, shareCode: true });
+    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}receive.html#${res.fragment}`;
     state.relayLink = url;
+    state.shareCode = res.code || '';
+    $('share-code-val').textContent = state.shareCode || '—';
+    $('share-code-mode').textContent = res.multiUse
+      ? 'Multi-device enabled · stays available until the 10-minute timer expires.'
+      : 'Single-device · deleted immediately after 1 device downloads (or after 10 min).';
+    $('share-code-box').hidden = false;
+    if (res.expiresAt) startCountdown(res.expiresAt);
     $('link-qr-wrap').hidden = false;
     $('empty-stage-b').hidden = true;
     $('empty-stage').hidden = true;
     $('qr-label-b').classList.add('is-live');
     drawLinkQr($('link-qr-canvas'), url, Math.min(340, qrTargetPx()));
-    $('relay-caption').textContent = 'Encrypted in this browser. The key is in the link, not on the server.';
+    $('relay-caption').textContent = 'Share the 6-character code or scan the QR link to download.';
     $('relay-url').href = url;
-    showMsg('Scan this code with the phone camera to start.');
+    showMsg(`Ready to download. Share code: ${state.shareCode}`);
   } catch (err) {
     showMsg(err.message || 'Upload failed. Try again.', 'error');
   } finally {
@@ -363,10 +414,48 @@ function init() {
     if (state.files.length) renderRelayIdle();
   });
   $('slow-switch-btn').addEventListener('click', () => {
+    state.pendingRelay = false;
     state.mode = 'relay';
     player.stop();
     renderSummary();
     renderRelayIdle();
+  });
+
+  $('cloud-perm-yes').addEventListener('click', () => {
+    state.pendingRelay = false;
+    state.mode = 'relay';
+    $('cloud-perm').hidden = true;
+    $('mode-note').textContent = `Cloud Transfer selected (${fmtBytes(state.cleanBytes)}). Expires automatically in 10 minutes.`;
+    renderSummary();
+    renderRelayIdle();
+  });
+  $('cloud-perm-no').addEventListener('click', () => {
+    state.pendingRelay = false;
+    state.files = [];
+    state.cleanBytes = 0;
+    state.skipped = { count: 0, bytes: 0, reasons: [] };
+    $('cloud-perm').hidden = true;
+    $('file-input').value = '';
+    $('folder-input').value = '';
+    $('mode-note').textContent = 'Files up to 2 MB stream over QR codes with no internet on the phone.';
+    showMsg('Cancelled. Select files under 2 MB for QR Stream, or choose Cloud Transfer.');
+    renderSummary();
+  });
+  $('multi-use-toggle').addEventListener('change', e => {
+    state.multiUse = e.target.checked;
+    $('multi-use-note').textContent = state.multiUse
+      ? 'On = multiple devices can download until 10 min expire.'
+      : 'Off = deleted right after 1 device finishes.';
+  });
+  $('copy-code-btn').addEventListener('click', async () => {
+    if (!state.shareCode) return;
+    try {
+      await navigator.clipboard.writeText(state.shareCode);
+      $('copy-code-btn').textContent = 'Copied';
+      setTimeout(() => { $('copy-code-btn').textContent = 'Copy code'; }, 1500);
+    } catch {
+      showMsg(`Copy manually: ${state.shareCode}`);
+    }
   });
 
   ['open-settings-btn', 'summary-edit-btn', 'stage-settings-btn'].forEach(id => $(id)?.addEventListener('click', openSettings));

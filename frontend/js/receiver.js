@@ -2,7 +2,7 @@ import { PunchBoard } from './board.js';
 import { idbCache } from './cache.js';
 import { initNav } from './nav.js';
 import { dictId, isMeta, LTDecoder, parseMeta, parsePacket } from './protocol.js';
-import { download } from './relay.js';
+import { download, lookupCode } from './relay.js';
 import { startScanner } from './scanner.js';
 
 const API = window.QRBITZ_API || '';
@@ -225,7 +225,7 @@ async function startModeB(id, keyText) {
   $('viewfinder').closest('.viewfinder-shell').hidden = true;
   $('net-strip').hidden = false;
   $('rec-last').hidden = true;
-  setFooter('Encrypted on the sender. The server only holds scrambled chunks for 30 minutes.');
+  setFooter('Cloud Transfer · encrypted chunks expire automatically after 10 minutes.');
   setStatus('Fetching', '0 / 0 chunks', 'Link read. Preparing chunks.');
 
   const baseCache = idbCache(id);
@@ -269,7 +269,7 @@ async function startModeB(id, keyText) {
       name: res.name,
       bytes: res.bytes,
       hash,
-      summary: `${fmtBytes(res.bytes.length)} decrypted and verified · server copy deleted`,
+      summary: `${fmtBytes(res.bytes.length)} decrypted and verified`,
     });
   } catch (err) {
     if (err.status === 404) {
@@ -336,6 +336,29 @@ function init() {
     await navigator.share({ files: [new File([resultBlob], resultName)] }).catch(() => {});
   });
   $('again-btn').addEventListener('click', resetAll);
+
+  const codeForm = $('code-form');
+  if (codeForm) {
+    codeForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const raw = ($('code-input').value || '').trim().toUpperCase();
+      if (raw.length !== 6) {
+        showError('Enter the 6-character alphanumeric share code.', null);
+        return;
+      }
+      $('rec-error').hidden = true;
+      $('code-submit-btn').disabled = true;
+      try {
+        const found = await lookupCode(API, raw);
+        $('code-input').value = '';
+        await startModeB(found.id, found.key);
+      } catch (err) {
+        showError(err.message || 'Code not found, expired, or already claimed.', null);
+      } finally {
+        $('code-submit-btn').disabled = false;
+      }
+    });
+  }
 
   window.addEventListener('hashchange', () => { routeFromHash(); });
   window.addEventListener('offline', () => {

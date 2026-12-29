@@ -5,6 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR-BitZ — Sender</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#1f222a">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <script>(function () { try { var t = localStorage.getItem('qrbitz-theme'); if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); } catch (e) { } })();</script>
   <link rel="stylesheet" href="./css/app.css">
 
@@ -107,7 +110,7 @@
       <div class="card hero-panel">
         <span class="hero-badge">QR-BITZ · LAB TRANSFER</span>
         <h1 class="hero-title">Send or receive code in seconds.</h1>
-        <p class="hero-sub">Offline QR fountain streams up to 5 MB and encrypted resumable relay up to 50 MB. No login
+        <p class="hero-sub">Offline QR streams up to 2 MB and 10-minute encrypted Cloud Transfer up to 50 MB. No login
           required.</p>
         <div class="hero-actions">
           <a class="btn" href="#sender-workspace">
@@ -168,13 +171,13 @@
               <path d="M8.5 16a3.5 3.5 0 0 1 7 0" />
               <circle cx="12" cy="19" r="1" fill="currentColor" />
             </svg>
-            <span>Network relay</span>
+            <span>Cloud Transfer</span>
           </button>
         </div>
 
         <h1 id="ticket-name" class="ticket-name">Ready</h1>
         <p id="ticket-sub" class="ticket-sub">No files selected</p>
-        <p id="mode-note" class="mode-note">Files up to 5 MB stream over QR codes with no internet on the phone.</p>
+        <p id="mode-note" class="mode-note">Files up to 2 MB stream over QR codes with no internet on the phone.</p>
 
         <div id="rows-a" class="rows">
           <div class="row"><span class="row-label">To send</span><span id="row-send" class="row-val">—</span></div>
@@ -193,8 +196,13 @@
           <div class="row"><span class="row-label">To send</span><span id="b-send" class="row-val">—</span></div>
           <div class="row"><span class="row-label">Chunks</span><span id="b-chunks" class="row-val">—</span></div>
           <div class="row"><span class="row-label">Uploaded</span><span id="b-uploaded" class="row-val">—</span></div>
-          <div class="row"><span class="row-label">Expires</span><span id="b-expires" class="row-val">30 min after
-              activity</span></div>
+          <div class="row"><span class="row-label">Expires</span><span id="b-expires" class="row-val">10:00 max</span></div>
+          <label class="switch-row" for="multi-use-toggle" style="margin-top:10px;padding:6px 0;font-size:13px;">
+            <span>Allow multiple devices to download</span>
+            <input id="multi-use-toggle" type="checkbox">
+            <span class="switch-ui" aria-hidden="true"></span>
+          </label>
+          <p id="multi-use-note" class="control-note" style="margin:2px 0 6px;">Off = deleted right after 1 device finishes.</p>
         </div>
 
         <button id="primary-btn" class="btn" type="button" disabled>Encode stream</button>
@@ -216,7 +224,7 @@
             <div class="drop-copy">
               <span class="print-line">DRAG &amp; DROP PAYLOAD</span>
               <h2 class="drop-title">Drop files or a project folder</h2>
-              <p class="drop-sub">Up to 5 MB via offline QR stream · Up to 50 MB via encrypted relay</p>
+              <p class="drop-sub">Up to 2 MB via offline QR stream · Up to 50 MB via 10-min Cloud Transfer</p>
 
                             <div class="drop-trigger-row">
                 <button type="button" class="btn drop-primary-btn" id="pick-files-btn">
@@ -264,9 +272,18 @@
 
       <p id="status-line" class="status-line" role="status" hidden></p>
 
+      <div id="cloud-perm" class="slow-warn neu" hidden>
+        <p id="cloud-perm-text" style="font-weight:600;"></p>
+        <p class="caption" style="margin:4px 0 10px;">Cloud Transfer stores encrypted chunks in the database for up to 10 minutes and generates a 6-character share code.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button id="cloud-perm-yes" class="neu-btn" type="button">Switch to Cloud Transfer</button>
+          <button id="cloud-perm-no" class="link" type="button">Cancel</button>
+        </div>
+      </div>
+
       <div id="slow-warn" class="slow-warn neu" hidden>
         <p id="slow-warn-text"></p>
-        <button id="slow-switch-btn" class="link" type="button">Use network mode instead</button>
+        <button id="slow-switch-btn" class="link" type="button">Use Cloud Transfer instead</button>
       </div>
 
 
@@ -316,7 +333,7 @@
                     stroke-linecap="round" aria-hidden="true">
                     <path d="M2 12h4l3-7 4 14 3-7h6" />
                   </svg>
-                  <span>Offline QR fountain stream up to 5 MB</span>
+                  <span>Offline QR fountain stream up to 2 MB</span>
                 </div>
                 <div class="feat-item">
                   <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -324,7 +341,7 @@
                     <rect x="5" y="11" width="14" height="10" rx="2" />
                     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                   </svg>
-                  <span>AES-256-GCM resumable relay up to 50 MB</span>
+                  <span>Cloud Transfer up to 50 MB · 6-char code</span>
                 </div>
                 <div class="feat-item">
                   <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -354,6 +371,15 @@
       </div>
 
       <div id="stage-b" hidden>
+        <div id="share-code-box" class="slow-warn neu" hidden style="margin-bottom:14px;text-align:center;">
+          <p class="print-line" style="margin:0 0 4px;">DIRECT SHARE CODE</p>
+          <div id="share-code-val" class="mono" style="font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:0.22em;margin:4px 0 8px;">——————</div>
+          <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
+            <button id="copy-code-btn" class="neu-btn" type="button">Copy code</button>
+            <span id="cloud-countdown" class="mono caption">10:00 left</span>
+          </div>
+          <p id="share-code-mode" class="caption" style="margin:8px 0 0;">Single-device · auto-deleted after download or 10 minutes.</p>
+        </div>
         <div class="qr-bezel neu">
           <div id="qr-label-b" class="qr-label">
             <div id="link-qr-wrap" hidden>
@@ -367,9 +393,8 @@
                 <path d="M32 40V28a12 12 0 0 1 24 0v12" />
                 <circle cx="44" cy="57" r="4" fill="currentColor" />
               </svg>
-              <h2>Encrypted network relay</h2>
-              <p>Chunks are encrypted in this browser before upload. The key stays in the link fragment and never
-                reaches the server.</p>
+              <h2>Cloud Transfer (10-min limit)</h2>
+              <p>Upload encrypted chunks to get both a QR link and a 6-character code. Single-device deletes right after download; multi-device expires in 10 minutes.</p>
             </div>
           </div>
         </div>

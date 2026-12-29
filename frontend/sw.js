@@ -1,5 +1,5 @@
-// Service worker: caches pages, scripts, fonts, vendor libs, logos, benchmark chart, and dicts.
-const CACHE = 'qrbitz-v9';
+// Service worker: full offline PWA shell + Mode A dicts, vendor libs, fonts, logos, and icons.
+const CACHE = 'qrbitz-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,14 @@ const ASSETS = [
   './about.html',
   './protocol.html',
   './privacy.html',
+  './manifest.webmanifest',
   './config.js',
+  './bubbles.js',
   './css/app.css',
+  './css/theme.css',
   './assets/benchmark.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
   './assets/logos/python.svg',
   './assets/logos/javascript.svg',
   './assets/logos/typescript.svg',
@@ -43,6 +48,7 @@ const ASSETS = [
   './js/board.js',
   './js/sender.js',
   './js/receiver.js',
+  './js/receiver-modal.js',
   './vendor/qrcode.min.js',
   './vendor/jsQR.min.js',
   './vendor/pako.min.js',
@@ -58,7 +64,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -85,7 +93,7 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
-  // Network-first for HTML/CSS/JS so updates appear right away while offline Mode A still works from cache.
+  // Network-first for HTML/CSS/JS; falls back cleanly to offline cache (or index.html on navigation).
   event.respondWith(
     fetch(event.request).then(res => {
       if (res.ok && url.origin === self.location.origin) {
@@ -93,6 +101,6 @@ self.addEventListener('fetch', event => {
         caches.open(CACHE).then(c => c.put(event.request, copy));
       }
       return res;
-    }).catch(() => caches.match(event.request))
+    }).catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });

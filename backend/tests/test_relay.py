@@ -87,7 +87,41 @@ def test_relay_expiry_and_cleanup():
     with relay.db() as con:
         con.execute("UPDATE transfers SET expires=? WHERE id=?", (time.time() - 5, tid))
     assert client.get(f"/api/t/{tid}").status_code == 404
-    removed = relay.cleanup()
-    assert removed == 1
+    assert relay.cleanup() == 0  # already purged on sight by live()
     with relay.db() as con:
         assert con.execute("SELECT COUNT(*) FROM chunks WHERE transfer_id=?", (tid,)).fetchone()[0] == 0
+
+
+def test_share_code_single_and_multi_device():
+    """6-char code resolves active transfer; single-use deletes on /done, multi-use persists until expiry."""
+    client = make_relay_client()
+    # Single-use (default)
+    r1 = client.post("/api/t", json={"n_chunks": 1, "chunk_size": 262144, "total_bytes": 10, "multi_use": False, "share_key": "KEYONE"})
+    d1 = r1.json()
+    assert len(d1["code"]) == 6 and d1["code"].isalnum()
+    h1 = {"X-Upload-Token": d1["upload_token"]}
+    client.put(f"/api/t/{d1['id']}/chunks/0", content=b"a", headers=h1)
+    client.put(f"/api/t/{d1['id']}/chunks/1", content=b"b", headers=h1)
+    assert client.get(f"/api/code/{d1['code']}").status_code == 425
+    client.post(f"/api/t/{d1['id']}/complete", headers=h1)
+    got1 = client.get(f"/api/code/{d1['code'].lower()}")
+    assert got1.status_code == 200 and got1.json()["id"] == d1["id"] and got1.json()["key"] == "KEYONE"
+    done1 = client.post(f"/api/t/{d1['id']}/done").json()
+    assert done1["deleted"] is True
+    assert client.get(f"/api/code/{d1['code']}").status_code == 404
+
+    # Multi-device
+    r2 = client.post("/api/t", json={"n_chunks": 1, "chunk_size": 262144, "total_bytes": 10, "multi_use": True, "share_key": "KEYTWO"})
+    d2 = r2.json()
+    h2 = {"X-Upload-Token": d2["upload_token"]}
+    client.put(f"/api/t/{d2['id']}/chunks/0", content=b"a", headers=h2)
+    client.put(f"/api/t/{d2['id']}/chunks/1", content=b"b", headers=h2)
+    client.post(f"/api/t/{d2['id']}/complete", headers=h2)
+    done2 = client.post(f"/api/t/{d2['id']}/done").json()
+    assert done2["deleted"] is False and done2["multi_use"] is True
+    assert client.get(f"/api/code/{d2['code']}").status_code == 200
+    # Simulate paused backend waking up after 10-minute expiry
+    with relay.db() as con:
+        con.execute("UPDATE transfers SET expires=? WHERE id=?", (time.time() - 1, d2["id"]))
+    assert relay.cleanup() == 1
+    assert client.get(f"/api/code/{d2['code']}").status_code == 404

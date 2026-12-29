@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR-BitZ — Receiver</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#1f222a">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <script>(function(){try{var t=localStorage.getItem('qrbitz-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="stylesheet" href="./css/app.css">
   <link rel="stylesheet" href="./css/theme.css">
@@ -45,7 +48,14 @@
         <h1 id="rec-title" class="rec-title">Receiving</h1>
         <span id="rec-count" class="rec-count mono">0 / 0 blocks</span>
       </div>
-      <p id="rec-hint" class="rec-hint">Point the camera at the code on the screen.</p>
+      <p id="rec-hint" class="rec-hint">Scan a QR code or enter a 6-character Cloud Transfer code.</p>
+
+      <form id="code-form" class="neu-inset" style="padding:12px;display:flex;gap:8px;align-items:center;border-radius:14px;">
+        <input id="code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          placeholder="ABC234" aria-label="6-character share code" class="mono"
+          style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;text-align:center;">
+        <button id="code-submit-btn" class="neu-btn" type="submit" style="min-height:42px;padding:8px 16px;">Get file</button>
+      </form>
 
       <div class="viewfinder-shell neu">
         <div id="viewfinder" class="viewfinder">

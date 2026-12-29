@@ -1,0 +1,24 @@
+{
+  "name": "QR-BitZ",
+  "short_name": "QR-BitZ",
+  "description": "Offline QR fountain code streams and 10-minute encrypted Cloud Transfer with 6-character share codes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f222a",
+  "theme_color": "#1f222a",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
