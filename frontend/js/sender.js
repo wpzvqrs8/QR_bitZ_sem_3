@@ -122,27 +122,100 @@ function updateSlowWarning() {
   $('row-about').textContent = `About ${fmtTime(sec)}`;
 }
 
+function clearAllFiles(msg = '') {
+  state.files = [];
+  state.skipped = { count: 0, bytes: 0, reasons: [] };
+  state.cleanBytes = 0;
+  state.encodeData = null;
+  state.relayLink = '';
+  state.shareCode = '';
+  state.pendingRelay = false;
+  stopCountdown();
+  player.stop();
+  $('file-input').value = '';
+  $('folder-input').value = '';
+  if ($('cloud-perm')) $('cloud-perm').hidden = true;
+  if ($('share-code-box')) $('share-code-box').hidden = true;
+  if ($('qr-player-wrap')) $('qr-player-wrap').hidden = true;
+  if ($('empty-stage')) $('empty-stage').hidden = false;
+  if ($('qr-label-a')) $('qr-label-a').classList.remove('is-live');
+  if ($('link-qr-wrap')) $('link-qr-wrap').hidden = true;
+  if ($('empty-stage-b')) $('empty-stage-b').hidden = false;
+  if ($('qr-label-b')) $('qr-label-b').classList.remove('is-live');
+  if ($('playhead')) $('playhead').innerHTML = '';
+  if ($('qr-caption')) $('qr-caption').textContent = 'Waiting for frames · Cover the screen for 2 seconds to test recovery';
+  $('mode-note').textContent = state.mode === 'relay'
+    ? 'Upload to get a 6-char share code and QR link (expires in 10 minutes).'
+    : 'Files up to 2 MB stream over QR codes with no internet on the phone.';
+  showMsg(msg);
+  renderSummary();
+}
+
+function removeFileAt(index) {
+  const removed = state.files.splice(index, 1)[0];
+  if (!removed) return;
+  state.cleanBytes = state.files.reduce((n, x) => n + x.file.size, 0);
+  state.encodeData = null;
+  state.relayLink = '';
+  state.shareCode = '';
+  state.pendingRelay = false;
+  stopCountdown();
+  player.stop();
+  if ($('cloud-perm')) $('cloud-perm').hidden = true;
+  if ($('share-code-box')) $('share-code-box').hidden = true;
+  if ($('qr-player-wrap')) $('qr-player-wrap').hidden = true;
+  if ($('empty-stage')) $('empty-stage').hidden = false;
+  if ($('qr-label-a')) $('qr-label-a').classList.remove('is-live');
+  if ($('link-qr-wrap')) $('link-qr-wrap').hidden = true;
+  if ($('empty-stage-b')) $('empty-stage-b').hidden = false;
+  if ($('qr-label-b')) $('qr-label-b').classList.remove('is-live');
+  if (!state.files.length) {
+    clearAllFiles('All files removed.');
+    return;
+  }
+  const pickedMode = modeFor(state.cleanBytes);
+  if (state.mode === 'qr' && pickedMode === 'relay') {
+    state.pendingRelay = true;
+    $('cloud-perm-text').textContent = `Remaining files total ${fmtBytes(state.cleanBytes)} (over the 2 MB QR Stream limit).`;
+    $('cloud-perm').hidden = false;
+  }
+  renderSummary();
+}
+
 function renderSummary() {
   const has = state.files.length > 0;
   const firstName = has ? (state.files[0].path.includes('/') ? `${state.files[0].path.split('/')[0]}.zip` : state.files.length === 1 ? state.files[0].path : 'qr-bitz-bundle.zip') : 'Ready';
   $('ticket-name').textContent = firstName;
   $('ticket-sub').textContent = has ? `${state.files.length} ${state.files.length === 1 ? 'file' : 'files'} · ${fmtBytes(state.cleanBytes)}` : 'No files selected';
+  const traySummary = $('tray-summary');
+  if (traySummary) traySummary.textContent = has ? `SELECTED ITEMS (${state.files.length})` : 'SELECTED ITEMS';
+  const clearBtn = $('btn-clear-files');
+  if (clearBtn) clearBtn.hidden = !has;
 
   const list = $('file-list');
   list.innerHTML = '';
-  state.files.slice(0, 6).forEach(x => {
+  state.files.forEach((x, idx) => {
     const li = document.createElement('li');
     li.className = 'file-row';
-    li.innerHTML = `<span class="file-row-name"></span><span class="mono">${fmtBytes(x.file.size)}</span>`;
-    li.firstChild.textContent = x.path;
+    li.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px 4px;';
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'file-row-name';
+    nameSpan.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    nameSpan.textContent = x.path;
+    const sizeSpan = document.createElement('span');
+    sizeSpan.className = 'mono';
+    sizeSpan.style.cssText = 'flex:none;font-size:12px;color:var(--mid);';
+    sizeSpan.textContent = fmtBytes(x.file.size);
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'chip-remove';
+    delBtn.setAttribute('aria-label', `Remove ${x.path}`);
+    delBtn.textContent = '×';
+    delBtn.style.cssText = 'flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--ink);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;';
+    delBtn.addEventListener('click', () => removeFileAt(idx));
+    li.append(nameSpan, sizeSpan, delBtn);
     list.appendChild(li);
   });
-  if (state.files.length > 6) {
-    const li = document.createElement('li');
-    li.className = 'file-row file-row-more';
-    li.textContent = `And ${state.files.length - 6} more`;
-    list.appendChild(li);
-  }
 
   const skipEl = $('skip-summary');
   if (state.skipped.count > 0) {
@@ -161,7 +234,9 @@ function renderSummary() {
   if (state.mode === 'relay') $('settings-dialog')?.open && $('settings-dialog').close();
 
   const streamingQr = modeQr && Boolean(state.encodeData);
-  $('drop-zone').hidden = streamingQr;
+  const activeCloud = !modeQr && Boolean(state.relayLink);
+  // Hide the drop zone during EITHER active QR Stream OR active Cloud Transfer link so the QR & code sit right at the top.
+  $('drop-zone').hidden = streamingQr || activeCloud;
   $('live-file-head').hidden = !streamingQr;
   $('live-fps-bar').hidden = !streamingQr;
   if (streamingQr) {
@@ -169,12 +244,17 @@ function renderSummary() {
     $('live-fps-range').value = String(state.fps);
     $('live-fps-val').textContent = `${state.fps} fps`;
   }
+  const headB = $('live-file-head-b');
+  if (headB) {
+    headB.hidden = !activeCloud;
+    if (activeCloud && $('live-file-name-b')) $('live-file-name-b').textContent = firstName;
+  }
   $('open-settings-btn').hidden = !modeQr;
   $('rows-a').hidden = !modeQr;
   $('rows-b').hidden = modeQr;
   $('stage-a').hidden = !modeQr;
   $('stage-b').hidden = modeQr;
-  $('primary-btn').textContent = modeQr ? (state.encodeData ? 'Again' : 'Encode stream') : 'Upload to Cloud Transfer';
+  $('primary-btn').textContent = modeQr ? (state.encodeData ? 'Again' : 'Encode stream') : (activeCloud ? 'Upload again' : 'Upload to Cloud Transfer');
   $('primary-btn').disabled = !has || state.uploading || state.pendingRelay || state.cleanBytes > LIMITS.relayBytes;
 }
 
@@ -204,6 +284,14 @@ function handlePicked(fileList) {
     state.mode = 'relay';
     showMsg(`Cleaned size is ${fmtBytes(res.bytes)}. Limit is ${LIMITS.relayBytes / 2 ** 20} MB.`, 'error');
     renderSummary();
+    return;
+  }
+  // If user is ALREADY on Cloud Transfer tab, stay there — never bounce them back to QR Stream!
+  if (state.mode === 'relay') {
+    $('mode-note').textContent = `Ready for Cloud Transfer (${fmtBytes(res.bytes)}). Toggle multi-device if needed, then click Upload.`;
+    showMsg('');
+    renderSummary();
+    renderRelayIdle();
     return;
   }
   if (pickedMode === 'relay') {
@@ -394,6 +482,16 @@ function init() {
   $('pick-folder-btn').addEventListener('click', () => $('folder-input').click());
   $('file-input').addEventListener('change', e => handlePicked(e.target.files));
   $('folder-input').addEventListener('change', e => handlePicked(e.target.files));
+  $('btn-clear-files')?.addEventListener('click', () => clearAllFiles('Selection cleared.'));
+  $('change-file-btn-b')?.addEventListener('click', () => {
+    state.relayLink = '';
+    state.shareCode = '';
+    stopCountdown();
+    if ($('share-code-box')) $('share-code-box').hidden = true;
+    renderRelayIdle();
+    renderSummary();
+    $('drop-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
     const dz = document.querySelector('#drop-zone .drop-canvas') || $('drop-zone');
 

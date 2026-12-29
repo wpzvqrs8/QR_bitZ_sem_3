@@ -1,5 +1,5 @@
 // Service worker: full offline PWA shell + Mode A dicts, vendor libs, fonts, logos, and icons.
-const CACHE = 'qrbitz-v10';
+const CACHE = 'qrbitz-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './css/app.css',
   './css/theme.css',
   './assets/benchmark.png',
+  './assets/icons/favicon-64.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/logos/python.svg',

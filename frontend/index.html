@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR-BitZ — Sender</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#1f222a">
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon-64.png">
+  <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <script>(function () { try { var t = localStorage.getItem('qrbitz-theme'); if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); } catch (e) { } })();</script>
   <link rel="stylesheet" href="./css/app.css">
@@ -371,6 +372,10 @@
       </div>
 
       <div id="stage-b" hidden>
+        <div id="live-file-head-b" class="live-file-head" hidden>
+          <span id="live-file-name-b" class="live-file-name"></span>
+          <button id="change-file-btn-b" class="link" type="button">Change file</button>
+        </div>
         <div id="share-code-box" class="slow-warn neu" hidden style="margin-bottom:14px;text-align:center;">
           <p class="print-line" style="margin:0 0 4px;">DIRECT SHARE CODE</p>
           <div id="share-code-val" class="mono" style="font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:0.22em;margin:4px 0 8px;">——————</div>
