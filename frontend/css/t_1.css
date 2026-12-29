@@ -1,0 +1,764 @@
+/* ==========================================================================
+   1. DARK PURE BLACK + LIQUID GLASS TOKENS & VIBRANT WAVE BACKGROUND
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg: #000000;
+  --card: #000000;
+  --ink: #FFFFFF;
+  --mid: #9CA3AF;
+  --line: rgba(255, 255, 255, 0.12);
+  --edge: rgba(255, 255, 255, 0.24);
+
+  --hole-empty: #050507;
+  --hole-visited: #38BDF8;
+  --hi: #98F5D0;
+  --hi-ink: #030A07;
+  --err: #FB7185;
+
+  --neu-dark: rgba(0, 0, 0, 0.96);
+  --neu-light: rgba(255, 255, 255, 0.14);
+  --neu-border: rgba(255, 255, 255, 0.22);
+  --neu-edge: rgba(255, 255, 255, 0.14);
+  --neu-raised: 0 24px 54px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --neu-raised-sm: 0 8px 20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --neu-inset: inset 0 3px 12px rgba(0, 0, 0, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-solid: #030305;
+  --glass-rim: rgba(255, 255, 255, 0.42);
+  --glass-rim-dim: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 22px 48px rgba(0, 0, 0, 0.90);
+  --bubble-bg: rgba(255, 255, 255, 0.16);
+  --bubble-glow: 0 4px 18px rgba(0, 0, 0, 0.65);
+  --link-glow: 0 0 14px rgba(152, 245, 208, 0.65);
+}
+
+/* Vibrant Sunset Amber, Electric Cyan & Deep Cobalt Fluid Wave on Pitch Black */
+[data-theme="dark"] body {
+  background-color: #000000;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 14% 14%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%),
+    radial-gradient(ellipse 76% 44% at 62% 28%, rgba(251, 176, 59, 0.72) 0%, rgba(234, 88, 12, 0.48) 42%, rgba(154, 52, 18, 0) 78%),
+    radial-gradient(ellipse 86% 48% at 44% 45%, rgba(56, 189, 248, 0.56) 0%, rgba(37, 99, 235, 0.58) 45%, rgba(15, 23, 42, 0) 80%),
+    radial-gradient(ellipse 72% 46% at 86% 12%, rgba(17, 52, 98, 0.92) 0%, rgba(5, 8, 18, 0) 75%),
+    linear-gradient(164deg, #020305 0%, #0C2344 21%, #1D4ED8 33%, #EA580C 45%, #05060A 60%, #000000 100%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* ==========================================================================
+   2. PURE BLACK OUTER CARDS + INNER WELLS
+   ========================================================================== */
+[data-theme="dark"] .neu,
+[data-theme="dark"] .card::before,
+[data-theme="dark"] .settings-sheet,
+[data-theme="dark"] .pc-shell,
+[data-theme="dark"] .tray,
+[data-theme="dark"] .site-footer,
+[data-theme="dark"] .nav-drawer {
+  background: #000000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .card {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="dark"] .neu-inset,
+[data-theme="dark"] .feat-item,
+[data-theme="dark"] .rec-modal-qr {
+  background: #050508;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .qr-label:not(.is-live) {
+  background: #030305;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ==========================================================================
+   3. CRISP LIQUID GLASS NAVBAR + WATER-DROP BUTTONS & WHITE GLOW SELECTION
+   ========================================================================== */
+
+/* Crisp Liquid Glass Navbar (Low Blur + High Specular Refraction) */
+[data-theme="dark"] .glass-nav {
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(0, 0, 0, 0.28) 100%);
+  backdrop-filter: blur(4px) saturate(230%) contrast(118%) brightness(1.06);
+  -webkit-backdrop-filter: blur(4px) saturate(230%) contrast(118%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.80),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.78),
+    inset 0 -1.5px 2px rgba(56, 189, 248, 0.35),
+    inset 0 0 14px rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .glass-nav::before {
+  opacity: 0.85;
+  background: radial-gradient(240px 64px at var(--mx, 25%) 0%,
+      rgba(255, 255, 255, 0.50),
+      rgba(251, 176, 59, 0.14) 55%,
+      transparent 80%);
+}
+
+@supports (backdrop-filter: url(#liquid-refract)) {
+  [data-theme="dark"] .glass-nav {
+    backdrop-filter: url(#liquid-refract) blur(1.5px) saturate(235%) contrast(118%);
+  }
+}
+
+/* Crisp Liquid Glass Navbar Bubble */
+[data-theme="dark"] .nav-bubble {
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.04) 52%,
+      rgba(255, 255, 255, 0.12) 100%);
+  backdrop-filter: blur(3px) saturate(230%) brightness(1.12);
+  -webkit-backdrop-filter: blur(3px) saturate(230%) brightness(1.12);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.60),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.25);
+}
+
+/* Water-Drop Liquid Glass Base for Buttons & Pills (Clear Lens + Uneven Reflections) */
+[data-theme="dark"] .btn,
+[data-theme="dark"] .neu-btn,
+[data-theme="dark"] .nav-pill,
+[data-theme="dark"] .nav-icon-btn {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(65% 85% at 18% 12%, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+    radial-gradient(50% 75% at 82% 88%, rgba(255, 255, 255, 0.05) 0%, transparent 60%),
+    radial-gradient(40% 60% at 64% 18%, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
+    rgba(4, 6, 10, 0.34);
+  backdrop-filter: blur(20px) saturate(225%) contrast(112%);
+  -webkit-backdrop-filter: blur(20px) saturate(225%) contrast(112%);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  color: #F8FAFC;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.76),
+    inset 1px 1.5px 2px rgba(255, 255, 255, 0.32),
+    inset -1.5px -1px 2.5px rgba(255, 255, 255, 0.12),
+    inset 0 0 12px rgba(255, 255, 255, 0.025);
+  transition:
+    color 240ms var(--ease),
+    border-color 240ms var(--ease),
+    box-shadow 260ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+/* Primary Buttons (.btn): Slightly stronger surface tension, still crystal clear */
+[data-theme="dark"] .btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.80),
+    inset 1px 1.5px 2px rgba(255, 255, 255, 0.38),
+    inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.14),
+    inset 0 0 14px rgba(255, 255, 255, 0.035);
+}
+
+/* Uneven Multi-Spot Liquid Glints */
+[data-theme="dark"] .btn::after,
+[data-theme="dark"] .neu-btn::after,
+[data-theme="dark"] .nav-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 22% at 24% 12%, rgba(255, 255, 255, 0.30) 0%, transparent 75%),
+    radial-gradient(ellipse 16% 12% at 76% 18%, rgba(255, 255, 255, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 28% 16% at 72% 92%, rgba(255, 255, 255, 0.18) 0%, transparent 75%);
+  filter: blur(0.8px);
+  transition: opacity 220ms var(--ease);
+}
+
+/* Smooth Left-to-Right White Fill Layer on Hover */
+[data-theme="dark"] .btn::before,
+[data-theme="dark"] .neu-btn::before,
+[data-theme="dark"] .nav-pill::before,
+[data-theme="dark"] .nav-icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #FFFFFF;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover State: White Fill Sweeps In + Text Turns Black */
+[data-theme="dark"] .btn:hover:not(:disabled),
+[data-theme="dark"] .neu-btn:hover:not(:disabled),
+[data-theme="dark"] .nav-pill:hover,
+[data-theme="dark"] .nav-icon-btn:hover {
+  border-color: #FFFFFF;
+  color: #000000;
+  text-shadow: none;
+  opacity: 1;
+  box-shadow:
+    0 10px 26px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .btn:hover:not(:disabled)::before,
+[data-theme="dark"] .neu-btn:hover:not(:disabled)::before,
+[data-theme="dark"] .nav-pill:hover::before,
+[data-theme="dark"] .nav-icon-btn:hover::before {
+  transform: scaleX(1);
+}
+
+[data-theme="dark"] .btn:hover:not(:disabled)::after,
+[data-theme="dark"] .neu-btn:hover:not(:disabled)::after,
+[data-theme="dark"] .nav-pill:hover::after {
+  opacity: 0;
+}
+
+/* SELECTED / ACTIVE STATE: Keeps Liquid Glass Transparent + White Shadow Glow */
+[data-theme="dark"] .btn.is-active,
+[data-theme="dark"] .neu-btn.is-active,
+[data-theme="dark"] .nav-pill.is-active,
+[data-theme="dark"] .seg button.is-active {
+  background:
+    radial-gradient(65% 85% at 20% 14%, rgba(255, 255, 255, 0.11) 0%, transparent 65%),
+    radial-gradient(50% 75% at 80% 86%, rgba(255, 255, 255, 0.07) 0%, transparent 60%),
+    rgba(8, 10, 15, 0.38) !important;
+  backdrop-filter: blur(20px) saturate(225%);
+  -webkit-backdrop-filter: blur(20px) saturate(225%);
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.22),
+    0 6px 20px rgba(0, 0, 0, 0.80),
+    inset 0 0 12px rgba(255, 255, 255, 0.14),
+    inset 1px 1.5px 2px rgba(255, 255, 255, 0.48) !important;
+}
+
+/* Segmented Tabs (.seg button) */
+[data-theme="dark"] .seg button {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.68);
+  transition:
+    color 220ms var(--ease),
+    border-color 220ms var(--ease),
+    box-shadow 240ms var(--ease),
+    background 240ms var(--ease);
+}
+
+[data-theme="dark"] .seg button:hover:not(:disabled):not(.is-active) {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .btn:active:not(:disabled),
+[data-theme="dark"] .neu-btn:active:not(:disabled),
+[data-theme="dark"] .nav-pill:active,
+[data-theme="dark"] .nav-icon-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ==========================================================================
+4. REDESIGNED BENTO DROP-ZONE, INNER PILL-DASH & ROTATING GLOW
+========================================================================== */
+@property --glow-angle {
+  syntax: "";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes orbitGlowClockwise {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+[data-theme="dark"] .drop-zone {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+/* High-Volume Dual Opposite-Side Luminous White Glows */
+[data-theme="dark"] .drop-zone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  z-index: 4;
+  background: conic-gradient(from var(--glow-angle),
+      transparent 0deg,
+      rgba(255, 255, 255, 0.14) 20deg,
+      rgba(255, 255, 255, 0.55) 38deg,
+      #FFFFFF 55deg,
+      rgba(255, 255, 255, 0.55) 72deg,
+      rgba(255, 255, 255, 0.14) 90deg,
+      transparent 115deg,
+      transparent 180deg,
+      rgba(255, 255, 255, 0.14) 200deg,
+      rgba(255, 255, 255, 0.55) 218deg,
+      #FFFFFF 235deg,
+      rgba(255, 255, 255, 0.55) 252deg,
+      rgba(255, 255, 255, 0.14) 270deg,
+      transparent 295deg,
+      transparent 360deg);
+  filter: blur(5px) drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: orbitGlowClockwise 10s linear infinite;
+}
+
+[data-theme="dark"] .drop-zone.is-over::after {
+  padding: 5px;
+  filter: blur(6px) drop-shadow(0 0 14px rgba(255, 255, 255, 0.90)) brightness(1.25);
+  animation-duration: 7s;
+}
+
+/* Inner Drop Target Box with Thin Glass-Pill Dashed Border */
+.drop-canvas {
+  position: relative;
+  padding: 22px 24px;
+  border: 1px solid transparent !important;
+  border-radius: 18px;
+  transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.drop-zone.is-over .drop-canvas {
+  background: rgba(255, 255, 255, 0.04);
+  transform: scale(0.995);
+}
+
+.drop-canvas .glass-pill-border {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.drop-canvas .glass-pill-border rect {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  fill: none;
+  stroke-dasharray: 13 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms linear, filter 200ms var(--ease);
+}
+
+.drop-canvas .glass-pill-border .pill-rim {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.4px;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.35));
+}
+
+.drop-canvas .glass-pill-border .pill-core {
+  stroke: rgba(255, 255, 255, 0.48);
+  stroke-width: 0.8px;
+}
+
+.drop-canvas .glass-pill-border .pill-glaze {
+  stroke: #FFFFFF;
+  stroke-width: 0.4px;
+  stroke-dasharray: 9 14;
+  stroke-dashoffset: -2;
+}
+
+.drop-zone.is-over .drop-canvas .glass-pill-border rect {
+  stroke-dashoffset: 54;
+}
+
+.drop-zone.is-over .drop-canvas .glass-pill-border .pill-rim {
+  stroke: #FFFFFF;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85));
+}
+
+/* Bento Drop Layout & Folder Art */
+.drop-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.drop-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.drop-copy .print-line {
+  margin-bottom: 6px;
+}
+
+.drop-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 115%;
+  line-height: 1.2;
+}
+
+.drop-sub {
+  margin: 6px 0 18px;
+  font-size: 13.5px;
+  color: var(--mid);
+}
+
+.drop-trigger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.drop-primary-btn {
+  width: auto;
+  margin-top: 0;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  border-radius: 12px;
+}
+
+.drop-art {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 136px;
+  height: 136px;
+  border-radius: 20px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, transparent 72%);
+}
+
+.drop-art img {
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85));
+  transition: transform 240ms var(--ease);
+}
+
+.drop-zone:hover .drop-art img,
+.drop-zone.is-over .drop-art img {
+  transform: translateY(-4px) rotate(-3deg) scale(1.05);
+}
+
+/* Selected File & Folder Tray */
+.selection-tray {
+  margin-top: 16px;
+}
+
+.selection-tray:has(.file-list:empty) {
+  display: none;
+}
+
+.tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: var(--mid);
+}
+
+.selection-tray .file-list {
+  border-top: 0;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #060609;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 140ms var(--ease);
+}
+
+.file-chip:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.file-ext {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--hi);
+  color: var(--hi-ink);
+  flex: none;
+}
+
+.file-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.file-size {
+  font-size: 12px;
+  color: var(--mid);
+  flex: none;
+}
+
+.chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mid);
+  font-size: 16px;
+  cursor: pointer;
+  flex: none;
+}
+
+.chip-remove:hover {
+  color: var(--err);
+  background: rgba(251, 113, 133, 0.16);
+}
+
+/* ==========================================================================
+5. RECEIVER URL & QR POPUP MODAL
+========================================================================== */
+.url-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #000000;
+  color: #FFFFFF;
+  font-size: 12.5px;
+}
+
+.url-copy-btn {
+  width: auto;
+  margin-top: 0;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.rec-modal-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.qr-frame-white {
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.qr-frame-white canvas {
+  display: block;
+  width: 180px;
+  height: 180px;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 580px) {
+  .drop-bento-top {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .drop-art {
+    width: 88px;
+    height: 88px;
+  }
+
+  .drop-art img {
+    width: 80px;
+    height: 80px;
+  }
+} 
+
+
+
+
+
+/* ==========================================================================
+   6. FLOATING LIQUID GLASS WATER DROPLETS (DARK THEME)
+   ========================================================================== */
+.water-droplets-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  display: none;
+}
+
+[data-theme="dark"] .water-droplets-layer {
+  display: block;
+}
+
+/* Preserve sticky/fixed navbar from app.css while keeping it on top */
+[data-theme="dark"] .nav-wrap {
+  z-index: 50;
+}
+
+/* Keep main cards & footer above the floating droplets */
+[data-theme="dark"] .mobile-hero,
+[data-theme="dark"] .sender-layout,
+[data-theme="dark"] .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+[data-theme="dark"] .liquid-droplet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, border-radius;
+
+  /* Deep fluid lens with liquid meniscus & internal light caustics */
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 58%),
+    radial-gradient(circle at 74% 80%, rgba(56, 189, 248, 0.26) 0%, rgba(251, 176, 59, 0.18) 42%, transparent 74%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(255, 255, 255, 0.12) 100%),
+    rgba(255, 255, 255, 0.02);
+  backdrop-filter: saturate(255%) contrast(122%) brightness(1.12);
+  -webkit-backdrop-filter: saturate(255%) contrast(122%) brightness(1.12);
+
+  /* Liquid surface-tension rim + rainbow chromatic dispersion + soft depth shadow */
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.82),
+    inset 2.5px 3.5px 6px rgba(255, 255, 255, 0.90),
+    inset -2.5px -2.5px 6px rgba(56, 189, 248, 0.60),
+    inset 3.5px -2px 7px rgba(251, 113, 133, 0.44),
+    inset -1.5px 3.5px 7px rgba(251, 176, 59, 0.42),
+    inset 0 0 22px rgba(255, 255, 255, 0.12);
+
+  animation: dropletMorph var(--morph-dur, 7s) ease-in-out var(--morph-delay, 0s) infinite alternate;
+}
+
+@supports (backdrop-filter: url(#droplet-refract)) {
+  [data-theme="dark"] .liquid-droplet {
+    backdrop-filter: url(#droplet-refract) saturate(260%) contrast(124%) brightness(1.12);
+  }
+}
+
+/* Glossy curved water-surface specular reflection highlight */
+[data-theme="dark"] .liquid-droplet::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 15%;
+  width: 36%;
+  height: 21%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.32) 55%,
+    transparent 80%
+  );
+  transform: rotate(-28deg);
+  filter: blur(0.4px);
+}
+
+/* Secondary bottom-right caustic light bounce */
+[data-theme="dark"] .liquid-droplet::after {
+  content: "";
+  position: absolute;
+  bottom: 11%;
+  right: 15%;
+  width: 26%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(56, 189, 248, 0.32) 60%,
+    transparent 85%
+  );
+  transform: rotate(-25deg);
+}
+
+/* Fluid zero-gravity water-droplet surface tension wobble */
+@keyframes dropletMorph {
+  0% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  25% {
+    border-radius: 56% 44% 53% 47% / 46% 55% 45% 54%;
+  }
+  50% {
+    border-radius: 45% 55% 47% 53% / 54% 46% 55% 45%;
+  }
+  75% {
+    border-radius: 54% 46% 45% 55% / 48% 52% 46% 54%;
+  }
+  100% {
+    border-radius: 48% 52% 54% 46% / 52% 48% 53% 47%;
+  }
+}

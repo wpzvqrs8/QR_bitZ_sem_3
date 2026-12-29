@@ -1,19 +1,57 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR-BitZ — Sender</title>
-  <script>(function(){try{var t=localStorage.getItem('qrbitz-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <script>(function () { try { var t = localStorage.getItem('qrbitz-theme'); if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); } catch (e) { } })();</script>
   <link rel="stylesheet" href="./css/app.css">
+
+  <link rel="stylesheet" href="./css/theme.css">
+  
+<script>
+    (function () {
+      try {
+        var t = localStorage.getItem('qrbitz-theme');
+        if (t !== 'dark' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 </head>
+
 <body>
+
+
+  <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="3" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="3" result="smoothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+            <filter id="droplet-refract" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.014" numOctaves="2" seed="9" result="wave" />
+        <feGaussianBlur in="wave" stdDeviation="4.5" result="smoothLens" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothLens" scale="48" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+    </defs>
+  </svg>
+  <div id="water-droplets" class="water-droplets-layer" aria-hidden="true"></div>
   <div class="nav-wrap">
     <nav class="glass-nav" aria-label="Primary">
       <a class="wordmark" href="./index.html">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
-          <rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none"/>
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.2" />
+          <rect x="14" y="3" width="7" height="7" rx="1.2" />
+          <rect x="3" y="14" width="7" height="7" rx="1.2" />
+          <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none" />
         </svg>
         <span>QR-BitZ</span>
       </a>
@@ -25,8 +63,18 @@
         <a class="nav-link" href="./protocol.html">Protocol</a>
         <a class="nav-link" href="./privacy.html">Privacy</a>
       </div>
-      <div class="nav-actions">
-        <button id="menu-toggle" class="nav-pill menu-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer"><span class="menu-label">Menu</span></button>
+            <div class="nav-actions">
+        <button id="nav-settings-btn" class="nav-icon-btn nav-settings-btn" type="button" aria-label="Settings">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <button id="menu-toggle" class="nav-pill menu-toggle" type="button" aria-expanded="false"
+          aria-controls="nav-drawer">
+          <span class="menu-label">Menu</span>
+        </button>
       </div>
     </nav>
     <div id="nav-drawer" class="nav-drawer" hidden>
@@ -34,8 +82,24 @@
       <a class="nav-link" href="./receive.html">Receiver</a>
       <a class="nav-link" href="./about.html">About</a>
       <a class="nav-link" href="./protocol.html">Protocol</a>
-      <a class="nav-link" href="./privacy.html">Privacy</a>
+            <a class="nav-link" href="./privacy.html">Privacy</a>
+      <button type="button" id="open-receiver-modal" hidden></button>
+      <button type="button" id="toggle-rec-qr" hidden></button>
+
+      <div class="nav-drawer-sep"></div>
+
+      <button type="button" class="nav-link" id="drawer-receiver-modal">
+        
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Receiver Link</span>
+      </button>
     </div>
+
   </div>
 
   <section class="mobile-hero" aria-label="Choose action">
@@ -43,14 +107,24 @@
       <div class="card hero-panel">
         <span class="hero-badge">QR-BITZ · LAB TRANSFER</span>
         <h1 class="hero-title">Send or receive code in seconds.</h1>
-        <p class="hero-sub">Offline QR fountain streams up to 5 MB and encrypted resumable relay up to 50 MB. No login required.</p>
+        <p class="hero-sub">Offline QR fountain streams up to 5 MB and encrypted resumable relay up to 50 MB. No login
+          required.</p>
         <div class="hero-actions">
           <a class="btn" href="#sender-workspace">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5m0 0l-6 6m6-6l6 6" />
+            </svg>
             <span>Send files</span>
           </a>
           <a class="neu-btn" href="./receive.html">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h6v6h-6z"/></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" />
+              <rect x="15" y="3" width="6" height="6" />
+              <rect x="3" y="15" width="6" height="6" />
+              <path d="M15 15h6v6h-6z" />
+            </svg>
             <span>Receive files</span>
           </a>
         </div>
@@ -64,19 +138,36 @@
       <section class="card" aria-label="Transfer ticket">
         <div class="ticket-top">
           <p class="print-line">QR-BITZ · SENDER</p>
-          <button id="open-settings-btn" class="link" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          <button id="open-settings-btn" class="link" type="button" aria-haspopup="dialog"
+            aria-controls="settings-dialog">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+              <circle cx="15" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
             <span>Settings</span>
           </button>
         </div>
 
         <div class="seg neu-inset" role="group" aria-label="Transfer mode">
           <button id="seg-qr" type="button" class="is-active" aria-pressed="true">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h3v3h-3zM20 15h1v6h-6v-1"/></svg>
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              aria-hidden="true">
+              <rect x="3" y="3" width="6" height="6" />
+              <rect x="15" y="3" width="6" height="6" />
+              <rect x="3" y="15" width="6" height="6" />
+              <path d="M15 15h3v3h-3zM20 15h1v6h-6v-1" />
+            </svg>
             <span>QR stream</span>
           </button>
           <button id="seg-relay" type="button" aria-pressed="false">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.5a7 7 0 0 1 14 0" />
+              <path d="M8.5 16a3.5 3.5 0 0 1 7 0" />
+              <circle cx="12" cy="19" r="1" fill="currentColor" />
+            </svg>
             <span>Network relay</span>
           </button>
         </div>
@@ -87,12 +178,14 @@
 
         <div id="rows-a" class="rows">
           <div class="row"><span class="row-label">To send</span><span id="row-send" class="row-val">—</span></div>
-          <div class="row"><span class="row-label">Saved by dictionary</span><span id="row-dict" class="row-val">—</span></div>
+          <div class="row"><span class="row-label">Saved by dictionary</span><span id="row-dict"
+              class="row-val">—</span></div>
           <div class="row"><span class="row-label">Blocks</span><span id="row-blocks" class="row-val">—</span></div>
           <div class="row"><span class="row-label">About</span><span id="row-about" class="row-val">—</span></div>
           <div class="settings-summary">
             <span id="settings-summary-text" class="mono">10 fps · 300 B · ECC L · Strip on</span>
-            <button id="summary-edit-btn" class="link" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">Edit</button>
+            <button id="summary-edit-btn" class="link" type="button" aria-haspopup="dialog"
+              aria-controls="settings-dialog">Edit</button>
           </div>
         </div>
 
@@ -100,7 +193,8 @@
           <div class="row"><span class="row-label">To send</span><span id="b-send" class="row-val">—</span></div>
           <div class="row"><span class="row-label">Chunks</span><span id="b-chunks" class="row-val">—</span></div>
           <div class="row"><span class="row-label">Uploaded</span><span id="b-uploaded" class="row-val">—</span></div>
-          <div class="row"><span class="row-label">Expires</span><span id="b-expires" class="row-val">30 min after activity</span></div>
+          <div class="row"><span class="row-label">Expires</span><span id="b-expires" class="row-val">30 min after
+              activity</span></div>
         </div>
 
         <button id="primary-btn" class="btn" type="button" disabled>Encode stream</button>
@@ -108,30 +202,65 @@
     </div>
 
     <section class="stage" aria-label="Transfer stage">
-      <div id="drop-zone" class="drop-zone neu-inset">
-        <div class="drop-head">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          <p class="drop-title">Drop files or a project folder here</p>
+      <section class="drop-zone neu" id="drop-zone">
+        <!-- Inner Drop Target Box -->
+        <div class="drop-canvas neu-inset">
+          <!-- Liquid Glass Pill-Dash Border (Scoped strictly to inner box) -->
+          <svg class="glass-pill-border" aria-hidden="true">
+            <rect class="pill-rim" x="2.5" y="2.5" rx="16" ry="16" />
+            <rect class="pill-core" x="2.5" y="2.5" rx="16" ry="16" />
+            <rect class="pill-glaze" x="2.5" y="2.5" rx="16" ry="16" />
+          </svg>
+
+          <div class="drop-bento-top">
+            <div class="drop-copy">
+              <span class="print-line">DRAG &amp; DROP PAYLOAD</span>
+              <h2 class="drop-title">Drop files or a project folder</h2>
+              <p class="drop-sub">Up to 5 MB via offline QR stream · Up to 50 MB via encrypted relay</p>
+
+                            <div class="drop-trigger-row">
+                <button type="button" class="btn drop-primary-btn" id="pick-files-btn">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                  <span>Browse Files</span>
+                </button>
+
+                <button type="button" class="neu-btn" id="pick-folder-btn">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span>Select Folder</span>
+                </button>
+              </div>
+
+            </div>
+
+            <div class="drop-art">
+              <img src="https://thiings-assets.com/i/nZB6MgGWlOXQ6MmPDO0qFAbW0dEl4d/500.avif" alt="Project Folder">
+            </div>
+          </div>
         </div>
-        <div class="drop-actions">
-          <button id="pick-files-btn" class="neu-btn" type="button">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg>
-            <span>Choose files</span>
-          </button>
-          <button id="pick-folder-btn" class="neu-btn" type="button">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>
-            <span>Choose folder</span>
-          </button>
-          <button id="toggle-rec-qr" class="neu-btn" type="button">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/></svg>
-            <span>Receiver QR</span>
-          </button>
+
+        <!-- Selected File & Folder Tray (Remains outside the pill-dash ring) -->
+
+
+        <!-- Enhanced Selection Queue (Populates when files/folders are picked) -->
+               <div class="selection-tray" id="selection-tray">
+          <div class="tray-header">
+            <span class="mono" id="tray-summary">SELECTED ITEMS</span>
+            <button type="button" class="link" id="btn-clear-files">Clear all</button>
+          </div>
+          <ul id="file-list" class="file-list" aria-live="polite"></ul>
+          <p id="skip-summary" class="skip-summary" hidden></p>
         </div>
-        <input id="file-input" type="file" multiple hidden>
-        <input id="folder-input" type="file" webkitdirectory directory multiple hidden>
-        <ul id="file-list" class="file-list" aria-live="polite"></ul>
-        <p id="skip-summary" class="skip-summary" hidden></p>
-      </div>
+
+        <input id="file-input" type="file" multiple style="display:none">
+        <input id="folder-input" type="file" webkitdirectory directory multiple style="display:none">
+      </section>
 
       <p id="status-line" class="status-line" role="status" hidden></p>
 
@@ -139,6 +268,7 @@
         <p id="slow-warn-text"></p>
         <button id="slow-switch-btn" class="link" type="button">Use network mode instead</button>
       </div>
+
 
       <div id="rec-qr-panel" class="rec-qr-panel neu" hidden>
         <canvas id="receiver-qr-canvas" width="176" height="176"></canvas>
@@ -155,36 +285,57 @@
             <button id="change-file-btn" class="link" type="button">Change file</button>
           </div>
           <div id="qr-label-a" class="qr-label">
-            <div id="empty-stage" class="empty-stage">
-              <svg class="empty-art" viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="6" y="6" width="28" height="28" rx="3"/><rect x="13" y="13" width="14" height="14" rx="1.5" fill="currentColor"/>
-                <rect x="54" y="6" width="28" height="28" rx="3"/><rect x="61" y="13" width="14" height="14" rx="1.5" fill="currentColor"/>
-                <rect x="6" y="54" width="28" height="28" rx="3"/><rect x="13" y="61" width="14" height="14" rx="1.5" fill="currentColor"/>
-                <rect x="44" y="44" width="8" height="8" rx="1" fill="currentColor"/>
-                <rect x="56" y="44" width="8" height="8" rx="1" fill="currentColor" opacity="0.45"/>
-                <rect x="68" y="44" width="14" height="8" rx="1" fill="currentColor" opacity="0.7"/>
-                <rect x="44" y="56" width="14" height="8" rx="1" fill="currentColor" opacity="0.6"/>
-                <rect x="64" y="56" width="8" height="14" rx="1" fill="currentColor" opacity="0.85"/>
-                <rect x="74" y="68" width="8" height="14" rx="1" fill="currentColor" opacity="0.4"/>
-                <rect x="44" y="70" width="16" height="12" rx="1" fill="currentColor" opacity="0.35"/>
-              </svg>
-              <h2>Drop code to start streaming</h2>
-              <p>QR-BitZ strips junk folders, picks the right transport, and shows a pure black-on-white QR stream when ready.</p>
+
+                      <div id="empty-stage" class="empty-stage empty-stage-row">
+              <div class="empty-stage-head">
+                <svg class="empty-art" viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <rect x="6" y="6" width="28" height="28" rx="3" />
+                  <rect x="13" y="13" width="14" height="14" rx="1.5" fill="currentColor" />
+                  <rect x="54" y="6" width="28" height="28" rx="3" />
+                  <rect x="61" y="13" width="14" height="14" rx="1.5" fill="currentColor" />
+                  <rect x="6" y="54" width="28" height="28" rx="3" />
+                  <rect x="13" y="61" width="14" height="14" rx="1.5" fill="currentColor" />
+                  <rect x="44" y="44" width="8" height="8" rx="1" fill="currentColor" />
+                  <rect x="56" y="44" width="8" height="8" rx="1" fill="currentColor" opacity="0.45" />
+                  <rect x="68" y="44" width="14" height="8" rx="1" fill="currentColor" opacity="0.7" />
+                  <rect x="44" y="56" width="14" height="8" rx="1" fill="currentColor" opacity="0.6" />
+                  <rect x="64" y="56" width="8" height="14" rx="1" fill="currentColor" opacity="0.85" />
+                  <rect x="74" y="68" width="8" height="14" rx="1" fill="currentColor" opacity="0.4" />
+                  <rect x="44" y="70" width="16" height="12" rx="1" fill="currentColor" opacity="0.35" />
+                </svg>
+                <div class="empty-stage-copy">
+                  <h2>Ready to encode &amp; stream</h2>
+                  <p>QR-BitZ strips junk folders, picks the right transport, and shows a pure black-on-white QR stream when
+                    ready.</p>
+                </div>
+              </div>
               <div class="empty-features">
                 <div class="feat-item">
-                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M2 12h4l3-7 4 14 3-7h6" />
+                  </svg>
                   <span>Offline QR fountain stream up to 5 MB</span>
                 </div>
                 <div class="feat-item">
-                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
                   <span>AES-256-GCM resumable relay up to 50 MB</span>
                 </div>
                 <div class="feat-item">
-                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
                   <span>No login, no file names stored in logs</span>
                 </div>
               </div>
             </div>
+
             <div id="qr-player-wrap" hidden>
               <canvas id="qr-canvas" width="420" height="420"></canvas>
             </div>
@@ -197,7 +348,8 @@
           <span id="live-fps-val" class="mono">10 fps</span>
         </div>
         <div class="stage-bar">
-          <p id="qr-caption" class="caption mono">Waiting for frames · Cover the screen for 2 seconds to test recovery</p>
+          <p id="qr-caption" class="caption mono">Waiting for frames · Cover the screen for 2 seconds to test recovery
+          </p>
         </div>
       </div>
 
@@ -209,19 +361,22 @@
               <a id="relay-url" class="relay-link-url mono" href="#">Open receiver link</a>
             </div>
             <div id="empty-stage-b" class="empty-stage">
-              <svg class="empty-art" viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="22" y="40" width="44" height="34" rx="6"/>
-                <path d="M32 40V28a12 12 0 0 1 24 0v12"/>
-                <circle cx="44" cy="57" r="4" fill="currentColor"/>
+              <svg class="empty-art" viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="22" y="40" width="44" height="34" rx="6" />
+                <path d="M32 40V28a12 12 0 0 1 24 0v12" />
+                <circle cx="44" cy="57" r="4" fill="currentColor" />
               </svg>
               <h2>Encrypted network relay</h2>
-              <p>Chunks are encrypted in this browser before upload. The key stays in the link fragment and never reaches the server.</p>
+              <p>Chunks are encrypted in this browser before upload. The key stays in the link fragment and never
+                reaches the server.</p>
             </div>
           </div>
         </div>
         <div id="upload-strip" class="strip neu-inset" aria-hidden="true"></div>
         <div class="stage-bar">
-          <p id="relay-caption" class="caption">Encrypted in this browser. The key is in the link, not on the server.</p>
+          <p id="relay-caption" class="caption">Encrypted in this browser. The key is in the link, not on the server.
+          </p>
         </div>
       </div>
     </section>
@@ -243,10 +398,262 @@
       <p class="footer-note">Mode A decodes offline on your phone. Mode B encrypts end-to-end with AES-256-GCM.</p>
     </div>
   </footer>
-
+  
   <script src="./config.js"></script>
+  <script src="./bubbles.js"></script>
   <script src="./vendor/qrcode.min.js"></script>
   <script src="./vendor/jszip.min.js"></script>
   <script type="module" src="./js/sender.js"></script>
+     
+
+
+
+  <script>
+    (function () {
+      /* 1. Scope click-to-upload strictly to empty space inside .drop-canvas */
+      var dropCanvas = document.querySelector('#drop-zone .drop-canvas');
+      var fileInp = document.getElementById('file-input');
+      if (dropCanvas && fileInp) {
+        dropCanvas.setAttribute('tabindex', '0');
+        dropCanvas.setAttribute('role', 'button');
+        dropCanvas.setAttribute('aria-label', 'Click or drop files inside the dashed border');
+
+        dropCanvas.addEventListener('click', function (e) {
+          if (e.target.closest('button, a, input, label, .chip-remove')) return;
+          fileInp.click();
+        });
+        dropCanvas.addEventListener('keydown', function (e) {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target === dropCanvas) {
+            e.preventDefault();
+            fileInp.click();
+          }
+        });
+      }
+
+      /* 2. Settings Dialog: Sticky Icons, Colored Sliders & Auto-Closing Info Popover */
+      var navSetBtn = document.getElementById('nav-settings-btn');
+      var openSetBtn = document.getElementById('open-settings-btn');
+
+      var infoDescriptions = [
+        {
+          match: /frame|fps/i,
+          title: 'Frame Rate (FPS)',
+          text: 'Controls how many QR codes flash per second. Lower speeds (6–10 fps) help older phone cameras focus reliably; higher speeds (15–20 fps) transfer data faster on newer phones.'
+        },
+        {
+          match: /block|chunk|size/i,
+          title: 'Block Size (Bytes)',
+          text: 'Sets how much data is packed into each QR code. Smaller blocks create simpler QR patterns that scan easily from a distance; larger blocks increase speed when the camera is close.'
+        },
+        {
+          match: /ecc|error/i,
+          title: 'Error Correction (ECC)',
+          text: 'Adds redundancy inside every QR frame so your phone can still read a code if glare, motion blur, or screen reflections obscure part of the pattern.'
+        },
+        {
+          match: /strip|junk|folder/i,
+          title: 'Strip Build & Dependency Folders',
+          text: 'Automatically excludes heavy generated directories like node_modules, .git, dist, and build caches so your transfer stays small and fast.'
+        },
+        {
+          match: /receiver|phone/i,
+          title: 'Phone Receiver Link',
+          text: 'Opens a QR code and direct link for the offline scanner page. Scan it once on your phone to cache the receiver for offline transfers.'
+        }
+      ];
+
+      function updateSliderFill(slider) {
+        var min = parseFloat(slider.min || 0);
+        var max = parseFloat(slider.max || 100);
+        var val = parseFloat(slider.value || 0);
+        var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        slider.style.setProperty('--slider-pct', pct.toFixed(1) + '%');
+      }
+
+      function enhanceSettingsDialog() {
+        var dlg = document.getElementById('settings-dialog');
+        if (!dlg) return;
+        var sheet = dlg.querySelector('.settings-sheet');
+        if (!sheet) return;
+
+        if (!document.getElementById('open-receiver-modal')) {
+          var group = document.createElement('div');
+          group.className = 'control-group neu-inset';
+          group.innerHTML =
+            '<div class="control-head"><label>Phone Receiver Link</label></div>' +
+            '<button id="open-receiver-modal" class="neu-btn" type="button" style="width:100%;">' +
+            '<span>Open Receiver QR &amp; Link</span></button>' +
+            '<p class="control-note">Scan or copy the offline scanner URL on your phone.</p>';
+          var foot = sheet.querySelector('.settings-foot');
+          if (foot) sheet.insertBefore(group, foot);
+          else sheet.appendChild(group);
+
+          group.querySelector('#open-receiver-modal').addEventListener('click', function () {
+            if (dlg.open) dlg.close();
+            var drawerBtn = document.getElementById('drawer-receiver-modal');
+            if (drawerBtn) drawerBtn.click();
+          });
+        }
+
+        if (sheet.dataset.enhanced === '1') {
+          sheet.querySelectorAll('input[type="range"]').forEach(updateSliderFill);
+          return;
+        }
+        sheet.dataset.enhanced = '1';
+
+        /* Sticky top-right Close X icon */
+        var closeBtn = sheet.querySelector('#close-settings-btn, .settings-head button');
+        if (closeBtn) {
+          closeBtn.classList.add('settings-sticky-close');
+          closeBtn.setAttribute('aria-label', 'Close settings');
+          closeBtn.innerHTML =
+            '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+        }
+
+        /* Sticky bottom-right Done icon */
+        var footEl = sheet.querySelector('.settings-foot');
+        if (footEl) {
+          footEl.classList.add('settings-sticky-foot');
+          var doneBtn = footEl.querySelector('.btn');
+          if (doneBtn) {
+            doneBtn.innerHTML =
+              '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+              '<span>Done</span>';
+          }
+        }
+
+        /* Info Popover that closes on scroll movement or touch/click outside */
+        var popover = document.createElement('div');
+        popover.className = 'setting-info-popover';
+        popover.hidden = true;
+        popover.innerHTML =
+          '<div class="setting-info-card">' +
+          '<div class="setting-info-top"><strong id="setting-info-title"></strong>' +
+          '<button type="button" class="setting-info-close" aria-label="Close info">&times;</button></div>' +
+          '<p id="setting-info-body"></p></div>';
+        sheet.appendChild(popover);
+
+        function hidePopover() {
+          if (!popover.hidden) popover.hidden = true;
+        }
+
+        popover.addEventListener('pointerdown', function (e) {
+          if (!e.target.closest('.setting-info-card') || e.target.closest('.setting-info-close')) {
+            hidePopover();
+          }
+        });
+        sheet.addEventListener('scroll', hidePopover, { passive: true });
+        sheet.addEventListener('touchmove', hidePopover, { passive: true });
+        sheet.addEventListener('wheel', hidePopover, { passive: true });
+
+        /* Add 'i' info trigger buttons */
+        sheet.querySelectorAll('.control-group').forEach(function (grp) {
+          var labelEl = grp.querySelector('label, .switch-row > span:first-child');
+          if (!labelEl) return;
+          var text = labelEl.textContent.trim();
+          var meta = infoDescriptions.find(function (item) {
+            return item.match.test(text);
+          }) || {
+            title: text,
+            text: 'Adjusts how QR-BitZ packages and streams your files.'
+          };
+
+          var infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'setting-info-btn';
+          infoBtn.textContent = 'i';
+          infoBtn.setAttribute('aria-label', 'About ' + meta.title);
+          infoBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            popover.querySelector('#setting-info-title').textContent = meta.title;
+            popover.querySelector('#setting-info-body').textContent = meta.text;
+            popover.hidden = false;
+          });
+
+          var wrap = document.createElement('span');
+          wrap.className = 'setting-label-wrap';
+          labelEl.parentElement.insertBefore(wrap, labelEl);
+          wrap.appendChild(labelEl);
+          wrap.appendChild(infoBtn);
+        });
+
+        sheet.querySelectorAll('input[type="range"]').forEach(function (slider) {
+          updateSliderFill(slider);
+          slider.addEventListener('input', function () {
+            updateSliderFill(slider);
+          });
+        });
+      }
+
+      if (navSetBtn && openSetBtn) {
+        navSetBtn.addEventListener('click', function () {
+          openSetBtn.click();
+          setTimeout(enhanceSettingsDialog, 15);
+        });
+      }
+      if (openSetBtn) {
+        openSetBtn.addEventListener('click', function () {
+          setTimeout(enhanceSettingsDialog, 15);
+        });
+      }
+      var sumEditBtn = document.getElementById('summary-edit-btn');
+      if (sumEditBtn) {
+        sumEditBtn.addEventListener('click', function () {
+          setTimeout(enhanceSettingsDialog, 15);
+        });
+      }
+    })();
+
+    /* Direct click handlers for Browse Files & Select Folder */
+var btnFiles = document.getElementById('btn-choose-files');
+var btnFolder = document.getElementById('btn-choose-folder');
+var fileInp = document.getElementById('file-input');
+var folderInp = document.getElementById('folder-input');
+
+if (btnFiles && fileInp) {
+  btnFiles.addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    fileInp.value = '';
+    fileInp.click();
+  });
+}
+
+if (btnFolder && folderInp) {
+  btnFolder.addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    folderInp.value = '';
+    folderInp.click();
+  });
+}
+
+var liveFps = document.getElementById('live-fps-range');
+if (liveFps) {
+  var syncLiveFps = function () {
+    var min = parseFloat(liveFps.min || 4);
+    var max = parseFloat(liveFps.max || 20);
+    var val = parseFloat(liveFps.value || 10);
+    var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    liveFps.style.setProperty('--slider-pct', pct.toFixed(1) + '%');
+  };
+  syncLiveFps();
+  liveFps.addEventListener('input', syncLiveFps);
+}
+
+
+  </script>
+
+
+
+
+
+
+
+
+
+
 </body>
+
 </html>

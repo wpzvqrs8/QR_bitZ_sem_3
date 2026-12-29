@@ -344,7 +344,8 @@ function init() {
   $('file-input').addEventListener('change', e => handlePicked(e.target.files));
   $('folder-input').addEventListener('change', e => handlePicked(e.target.files));
 
-  const dz = $('drop-zone');
+    const dz = document.querySelector('#drop-zone .drop-canvas') || $('drop-zone');
+
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('is-over'); }));
   dz.addEventListener('drop', async e => handlePicked(await readDroppedEntries(e.dataTransfer)));
