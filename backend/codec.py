@@ -56,6 +56,7 @@ META_EVERY = 25                                  # repeat the info packet after 
 
 def _pack(flags: int, sid: int, K: int, n: int, seed: int, deg: int, payload: bytes) -> str:
     """Header + payload + CRC32, written as Base45 text ready for a QR."""
+    deg = max(1, min(int(deg), 255))
     body = struct.pack(">BHHIIB", flags, sid, K, n, seed, deg) + payload
     return b45encode(body + struct.pack(">I", zlib.crc32(body)))
 
