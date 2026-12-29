@@ -1,0 +1,34 @@
+main()
+return {
+return df
+import math
+Python Data Labn","df.describe()df = df.dropna()
+return json.load(f)
+def main() -> None:
+std = np.std(values)
+n","print(np.mean(arr))n","import pandas as pdmean = np.mean(values)
+df = pd.read_csv(path)
+":4,"nbformat_minor":5}ce":["import numpy as npn","arr = np.arange(1, 11)df = pd.DataFrame(records)
+"std": float(np.std(values)),
+"mean": float(np.mean(values)),
+"median": float(np.median(values)),
+print(compute_stats(sample, "score"))
+print("Norm:", normalize_column(data))
+values = df[column].to_numpy(dtype=float)
+return df[df[column] >= threshold].copy()
+def load_records(path: str) -> list[dict]:
+ce":["df = pd.DataFrame({'x': arr, 'y': arrdef summarize(records: list[dict]) -> dict:
+with open(path, "r", encoding="utf-8") as f:
+def load_dataset(path: str) -> pd.DataFrame:
+data = np.array([10.0, 20.0, 30.0, 40.0, 50.0])
+print(summarize([{"score": 80}, {"score": 90}]))
+return (values - mean) / std if std > 0 else values
+print("Mean:", np.mean(data), "Std:", np.std(data))
+sample = pd.DataFrame({"score": [72, 85, 91, 64, 78]})
+def normalize_column(values: np.ndarray) -> np.ndarray:
+def compute_stats(df: pd.DataFrame, column: str) -> dict:
+{"cells":[{"cell_type":"markdown","metadata":{},"source":["return {"count": int(len(df)), "mean": float(np.mean(df["score"]))}
+n"]}],"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","nn"]},{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"sourdef filter_rows(df: pd.DataFrame, column: str, threshold: float) -> pd.DataFrameame":"python3"},"language_info":{"name":"python","version":"3.10.11"}},"nbformatimport json
+import numpy as np
+import pandas as pd
+if __name__ == "__main__":

@@ -1,0 +1,51 @@
+</project>
+return 0.0;
+<properties>
+</properties>
+this.title = title;
+students.add(name);
+public class Course {
+import java.util.Map;
+if (list.isEmpty()) {
+names.add(name.trim());
+course.enroll("Rohan");
+public class GradeBook {
+book.record("Asha", 94);
+book.record("Asha", 88);
+<version>1.0.0</version>
+import java.util.Scanner;
+import java.util.HashMap;
+public class StudentList {
+<groupId>edu.lab</groupId>
+private final String title;
+public Course(String title) {
+return new ArrayList<>(names);
+public List<String> getNames() {
+public void enroll(String name) {
+list.addName(scanner.nextLine());
+GradeBook book = new GradeBook();
+public void addName(String name) {
+<modelVersion>4.0.0</modelVersion>
+<artifactId>student-lab</artifactId>
+StudentList list = new StudentList();
+if (name != null && !name.isBlank()) {
+Course course = new Course("FSD Lab");
+<?xml version="1.0" encoding="UTF-8"?>
+public double average(String student) {
+public void record(String student, int score) {
+try (Scanner scanner = new Scanner(System.in)) {
+<maven.compiler.target>17</maven.compiler.target>
+<maven.compiler.source>17</maven.compiler.source>
+System.out.println("Students: " + list.getNames());
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+private final List<String> names = new ArrayList<>();
+System.out.println("Average: " + book.average("Asha"));
+private final List<String> students = new ArrayList<>();
+List<Integer> list = scores.getOrDefault(student, List.of());
+private final Map<String, List<Integer>> scores = new HashMap<>();
+scores.computeIfAbsent(student, k -> new ArrayList<>()).add(score);
+return list.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+System.out.println("Course: " + course.title + " -> " + course.students.size());
+import java.util.List;
+import java.util.ArrayList;
+public static void main(String[] args) {
